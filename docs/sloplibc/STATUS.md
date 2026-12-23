@@ -1,7 +1,7 @@
 # sloplibc status
 
 Only verified facts, current state only: replace outdated text, do not add a log
-(AGENTS.md §2). Older evidence: [STATUS-ARCHIVE.md](../STATUS-ARCHIVE.md).
+(AGENTS.md §2). Older evidence: [STATUS-ARCHIVE.md](https://github.com/Slopinux/slopinux/blob/main/docs/STATUS-ARCHIVE.md).
 
 ## In progress
 
@@ -58,9 +58,9 @@ Only verified facts, current state only: replace outdated text, do not add a log
 ## Next tasks
 
 1. Add helpers as later components need them.
-2. Move to its own repository ([the steps](../DECENTRALIZATION.md#moving-a-component), D-260).
+2. Move to its own repository ([the steps](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#moving-a-component), D-260).
    What has to change before the files are removed here is
-   [listed](../DECENTRALIZATION.md#what-still-ties-sloplibc).
+   [listed](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-sloplibc).
 
 ## Functions
 
