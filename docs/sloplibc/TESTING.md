@@ -76,6 +76,13 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
     its UBSan build and 72,000 in each debug build.
 - `make malloc-debug-run` also writes to the first and to the last byte of a freed
   payload (`uaf-first`, `uaf-last`); each must be detected at the next call.
+- `tests/sloplibc/libc-test-slopio.c` tests `slop_write_all` (`slopio.h`, D-266). A reader
+  child signals the writer while its pipe is full: a single `write()` is short or ends with
+  `EINTR`, shown first, and the function still delivers every byte once. A reader that goes
+  away part way gives `EPIPE`, not a stale `errno`. No descriptor makes `write()` return 0 for
+  a buffer that is not empty, so the source is compiled once more with a `write()` that
+  follows a script: no progress is `EIO`, also after a partial write, and `ENOSPC` and
+  `EAGAIN` after a partial write are reported.
 - Stage 6 adds `tests/sloplibc/libc-test-userdb.c` (the `/etc/passwd`, `/etc/group` and
   `/etc/shadow` parsers on files under `build/`, never the host's `/etc`) and
   `libc-test-identity.c` (the identity, supplementary-group and terminal helpers).
@@ -132,8 +139,7 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
   sysroot) inside the binary. Report in `build/reports/rust-test-*.txt`.
   The ABI check links `tests/sloplibc/rust-abi.c` only into this test program.
   `tests/rust/abi.rs` compares sizes, alignments, field offsets and memory
-  constants with the C compiler's values, including `Sha256Ctx` (Rust allocates
-  it and C slopcrypto writes into it, #229). Keep both lists in the same order;
+  constants with the C compiler's values. Keep both lists in the same order;
   both `Pollfd` declarations are tested. This catches layout drift, not signedness
   or changes to function signatures.
   For D-154/D-155, `rust-test` accesses a C `_Thread_local` byte through both a
