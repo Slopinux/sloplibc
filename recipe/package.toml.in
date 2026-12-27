@@ -1,5 +1,6 @@
-# The sloplibc package. release.py fills in the version. It has no recipe yet: that needs the
-# package slopcc-bootstrap in the same channel (D-261 in Slopinux/slopinux).
+# The sloplibc package and its recipe. release.py fills in the version and the SHA-256 of the
+# source archive. The recipe builds with the starting package and not with slopcc, which will
+# need this library itself (D-261 in Slopinux/slopinux).
 [package]
 name = "sloplibc"
 version = "@VERSION@"
@@ -10,5 +11,12 @@ architecture = ["x86_64"]
 
 [dependencies]
 runtime = []
-build = []
+build = ["slopcc-bootstrap"]
 optional = []
+
+[source]
+file = "sloplibc-@VERSION@.tar.gz"
+sha256 = "@SHA256@"
+
+[build]
+script = "./build.sh"

@@ -1,0 +1,53 @@
+#!/bin/slopsh
+# slopsh-version: 1
+#
+# Compiles start.o and libsloplibc.a with slopcc and copies the headers. `make release` runs this
+# script too, so the published package has the same files as one that a user builds.
+set -eu
+
+start=/deps/slopcc-bootstrap/bin
+obj=/build/obj
+cd /build/src/sloplibc/..
+mkdir -p "$obj/sloplibc/src" "$obj/sloplibc/arch/x86_64" "$DESTDIR/lib" "$DESTDIR/include"
+
+# compile NAME: NAME.c or NAME.S becomes $obj/NAME.o
+compile() {
+    if [ -f "$1.c" ]; then
+        "$start/slopcc" -c -Isloplibc/include -Isloplibc/arch/x86_64 -o "$obj/$1.o" "$1.c"
+    else
+        "$start/slopcc" -E -P -Isloplibc/include -Isloplibc/arch/x86_64 -o "$obj/$1.s" "$1.S"
+        "$start/slopas" -o "$obj/$1.o" "$obj/$1.s"
+    fi
+}
+
+compile sloplibc/arch/x86_64/start
+cp "$obj/sloplibc/arch/x86_64/start.o" "$DESTDIR/lib/start.o"
+
+# objects.mk lists the library's objects in their order, for make and for this script. The first line
+# of a list also has its name and `:=`, the others one object and a backslash.
+set --
+while read -r one two three rest; do
+    for word in "$one" "$two" "$three"; do
+        case $word in
+        '$(OBJ)/'*.o)
+            name=${word#'$(OBJ)/'}
+            name=${name%.o}
+            compile "$name"
+            set -- "$@" "$obj/$name.o"
+            ;;
+        esac
+    done
+    case $rest in
+    *.o*) echo "too many objects on a line of objects.mk: $rest" >&2; exit 1 ;;
+    esac
+done <sloplibc/objects.mk
+"$start/sloparc" rcs "$DESTDIR/lib/libsloplibc.a" "$@"
+echo "built libsloplibc.a of $# objects"
+
+cd sloplibc/include
+for header in *.h */*.h; do
+    case $header in
+    */*) mkdir -p "$DESTDIR/include/${header%/*}" ;;
+    esac
+    cp "$header" "$DESTDIR/include/$header"
+done

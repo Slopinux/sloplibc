@@ -238,15 +238,18 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
   sixteen checks (including the Rust worker) as PID 1, prints `rust-test: PASS (16 checks)`
   on `ttyS0` and powers off through `slop_reboot`.
 
-## In sloplibc's own repository
+- `make package-test` (part of `make check`; [sloplibc-001](DECISIONS.md)) — builds the files of the
+  SPAM package with the recipe and the pinned `slopcc`, links `libc-test` with that library, and runs all
+  of it on the host.
 
-`make check` there runs every suite of this file that `make check` runs here, the static analysis of
-all C and Rust sources and a second build. `ubsan-trap-run` checks only sloplibc's own programs and
-libraries; here the top `Makefile` adds those of the other components. `make run-tests` boots
-`run-test-libc`, `run-test-libc-ubsan` and `run-test-rust`. `make release` writes the source archive
-and builds the library from it. All of them link what is built from `sloplibc/`, never the older
-`sloplibc` in `sdk/` (D-260).
+## What runs where
 
-Here, `make split-test-sloplibc` writes that repository and tries it with short suites
-([TESTING.md](https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md)), and `make run-test-sdk` boots `libc-test` there. The suites of
-`slopcc-build/` that run these tests on the build by `slopcc` stay in Slopinux/slopinux.
+In this repository `make check` runs every suite above that is part of it, the static analysis of all C
+and Rust sources and a second build. `make run-tests` boots `run-test-libc`, `run-test-libc-ubsan` and
+`run-test-rust`. `make release` writes the source archive, builds the library from it, and makes and
+tries the package. All of them link what is built from `sloplibc/`, never the older `sloplibc` in `sdk/`
+(D-260). `ubsan-trap-run` checks only sloplibc's own programs and libraries.
+
+In Slopinux/slopinux `ubsan-trap-run` also checks the programs and libraries of the other components,
+`make run-test-sdk` boots `libc-test`, and the suites of `slopcc-build/` run these tests on the whole
+build by `slopcc`.
