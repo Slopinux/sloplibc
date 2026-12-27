@@ -65,7 +65,9 @@ def main():
     if result.returncode:
         raise SystemExit(f"run-recipe.py: the recipe failed with status {result.returncode}")
     tree = out / "tree"
-    made = sorted(p.relative_to(tree).as_posix() for p in tree.rglob("*") if not p.is_dir())
+    # A link, and a directory with nothing in it, count as files that nobody asked for.
+    made = sorted(p.relative_to(tree).as_posix() for p in tree.rglob("*")
+                  if p.is_symlink() or not p.is_dir() or not any(p.iterdir()))
     if made != sorted(args.files):
         raise SystemExit("run-recipe.py: not the files of the package: "
                          f"{sorted(set(made) ^ set(args.files))}")
