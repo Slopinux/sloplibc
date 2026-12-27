@@ -1308,3 +1308,28 @@ D-162 adds stream synchronization and child handling at process copy.
   Limit 64 addresses, TCP/UDP, IPv4/IPv6, numeric service or NULL. No service
   database, canonical names, scope IDs or address sorting. Return EAI codes,
   with errno for EAI_SYSTEM. The default resolver trust limits still apply.
+
+## sloplibc-001 — The package is what its own recipe builds, with a pinned `slopcc`
+
+- **Date:** 2026-12-27 · **Status:** proposed for review. D-266 in Slopinux/slopinux (items 8 and 9,
+  decided by the owners) asks for it: a package has a recipe, and `slopcc` compiles this one.
+- **Problem:** the package had the library that GCC compiled, and no recipe. A user could not make it
+  again on Slopinux, and the first published version could never be replaced.
+- **Choice:**
+  1. `recipe/build.sh.in` compiles the library with the tools of the package `slopcc-bootstrap`, never of
+     `slopcc`, which will need this library (D-261). It reads the list of objects from
+     `sloplibc/objects.mk`, so there is no second list.
+  2. `make release` runs that same script for the package, so both have the same bytes.
+     `scripts/run-recipe.py` gives it only the files of the source archive, the slopsh of the SDK's test
+     image, and the tools. It refuses a result with a missing or an additional file.
+  3. `slopcc.release` pins the tools: one line with the SHA-256 and the address of the file that a
+     release of `slopcc` published. It is not called `slopcc.lock`, because such a file means the source
+     of a library here.
+  4. `make package-test` (in `make check`) links `libc-test` with the package's library and runs all of
+     it. The other suites still test the library that GCC compiled, which the SDK has.
+- **Alternatives:** rules in the Makefile that call `slopcc` would be a second description of the same
+  build, and only a test could keep both equal. A recipe with `slopcc` would be simpler for users, but
+  would need this package itself later.
+- **Limits:** the script does not run in SPAM's sandbox in CI. An agent does that in QEMU for every
+  release. The recipe takes any version of `slopcc-bootstrap`: another one can give other bytes. If
+  `slopcc-bootstrap` is dropped (D-266, item 7), the recipe needs another compiler.

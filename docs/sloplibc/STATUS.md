@@ -19,6 +19,16 @@ Only verified facts, current state only: replace outdated text, do not add a log
 - **Tests:** `libc-test` checks startup/envp/auxv, syscalls, memory functions, string functions, ctype (every value from EOF to 255 against reference lists), file wrappers, user/group/shadow parsers (valid, missing, malformed, over-long, embedded NUL, members and shadow fields; all four host builds and the default/UBSan builds in QEMU), identity syscalls (every set*id family, getresuid/getresgid, forked setuid/setgroups/initgroups, fail-closed initgroups on a missing/untrusted group file, group-list bounds, PTY isatty/TIOCGWINSZ/TIOCSWINSZ/TIOCSCTTY and non-terminal ioctl errors), `ftruncate`, `getsockopt(SO_PEERCRED)`, the shared parser's syntax/limit/diagnostic/callback tests and a 10,000-input configuration fuzz corpus in the debug, UBSan and default builds, a 10,000-file identity-database fuzz corpus in the same three builds, printf formatting (10,561 generated floating-point cases), stdio streams, environment, maths (5,282 generated cases for the D-016 basics; 16,962 for the D-018 functions in all three types), time (gmtime, strftime including the #143 LONG_MIN `%z` regression, localtime and mktime against 24 zones, hostile and fuzzed TZif files) and the heap (split adjacency, odd-size alignment, forced realloc move and shrink, zeroing, ENOMEM including PTRDIFF_MAX and a low RLIMIT_AS, coalescing) on the host and in QEMU; `libc-test-debug` runs the same suite against the debug allocator; `libc-test-ubsan` and `libc-test-ubsan-debug` run it with sloplibc and the tests built with UBSan traps (D-017; default allocator on the host and in QEMU, debug allocator on the host), with no trap hit; `ubsan-trap` proves eight kinds of undefined behaviour trap with SIGILL, plus an overflow inside sloplibc's `abs` (nine probes); `malloc-debug` proves canary overflow (including alignment slack), double free, write-after-free and realloc-after-free detection; `make analyze` covers all C sources and both allocator builds
 - **Known problems:** default build has no canaries (debug mode is opt-in); native pthread lifecycle and TLS (D-154–D-164); raw environ access and direct zone globals still need caller synchronization; blocking read EINTR tested; not all retry paths covered; the error tests' deliberate fd misuse is exempt from three `-fanalyzer` fd checks (`DELIBERATE_FD_MISUSE_BEGIN/END` in `libc-test-file.c`), and the allocator's heap-overflow probes (`malloc-test-probe.c`) from `-Wanalyzer-out-of-bounds` and `-Wanalyzer-malloc-leak`; the D-018 maths functions take about 0.6–1.4 µs per call
 
+### The package `sloplibc`
+
+- **State:** SYSTEM-TESTED; not published yet
+- **Implemented:** the headers, `lib/start.o` and `lib/libsloplibc.a`, compiled by `slopcc` with the
+  recipe ([sloplibc-001](DECISIONS.md))
+- **Tests:** 2026-12-27, locally on x86_64 with KVM and `sdk-3`: `make check` with `package-test`,
+  `make run-tests` and `make release` PASS. In QEMU `spam build` made the recipe with
+  `slopcc-bootstrap` 0.1.0 from `dev`: all 54 files are those of `make release`, and a program linked with
+  them runs. They are also those in the published package `slopcc` 0.1.2, which has the same source.
+
 ### sloplibc Rust interface (`sloplibc/rust/`)
 
 - **State:** SYSTEM-TESTED
@@ -57,10 +67,12 @@ Only verified facts, current state only: replace outdated text, do not add a log
 
 ## Next tasks
 
-1. Add helpers as later components need them.
-2. Move to its own repository ([the steps](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#moving-a-component), D-260).
-   What has to change before the files are removed here is
-   [listed](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-sloplibc).
+1. The first release, 0.1.0: an owner sets the tag, signs the package and publishes it in `dev`. That is
+   step 2 of D-261 in [DECISIONS.md](https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md);
+   after it the recipes of the programs can take the library from this package.
+2. Add helpers as later components need them.
+3. In Slopinux/slopinux, make the SDK from a pinned release, and then remove the copy of these files
+   ([what still ties them](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-sloplibc)).
 
 ## Functions
 

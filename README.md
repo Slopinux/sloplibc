@@ -16,8 +16,9 @@ built from it, the C files find its headers, and nothing of the SDK's own `slopl
 the repository of a Slopinux component a file `sloplibc.lock` does all that.
 
 The SPAM package `sloplibc` is for programs that are built on Slopinux. It has the headers in
-`include/`, and `lib/start.o` and `lib/libsloplibc.a`. It cannot be installed beside a `slopcc`
-that still has these files itself (D-261 in Slopinux/slopinux).
+`include/`, and `lib/start.o` and `lib/libsloplibc.a`, compiled by `slopcc` with the package's own
+recipe. It cannot be installed beside a `slopcc` that still has these files itself (D-261 in
+Slopinux/slopinux).
 
 ## Working on it
 
