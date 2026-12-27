@@ -28,7 +28,7 @@ ALL_TARGETS += $(RELEASE_LIBRARY:%=$(LIBDIR)/%)
 SLOPCC_RELEASE := build/slopcc-release
 $(SLOPCC_RELEASE)/.unpacked: slopcc.release
 	@$(call ONE_LINE,$<) || { echo "$< is not one line with a SHA-256 and an https address" >&2; exit 1; }
-	@set -eu; read -r sum url <$<; file=build/slopcc-release.tar; mkdir -p build; \
+	@set -eu; read -r sum url <$< || [ -n "$$url" ]; file=build/slopcc-release.tar; mkdir -p build; \
 	if ! echo "$$sum  $$file" | sha256sum --check --strict --status 2>/dev/null; then $(GET); fi; \
 	rm -rf $(@D); mkdir $(@D); tar -xmf "$$file" -C $(@D) --strip-components=1
 	@cd $(@D)/slopcc-bootstrap && sha256sum --check --strict --quiet SHA256SUMS
@@ -48,7 +48,9 @@ $(LIBC_TEST_PACKAGE): $(LIBC_TEST_OBJS) $(PACKAGE)/tree/lib/start.o $(PACKAGE)/t
 	    $(CC) $(LDFLAGS) -Wl,-Map=$@.map -Wl,--wrap=free -o $@ $^
 	@$(BUILD_STEP) $(LOGS)/audit-libc-test-package.log $(PYTHON) $(ELF_AUDIT) --map $@.map $@
 
-.PHONY: package-test
-CHECK_TARGETS += package-test
+.PHONY: package-test run-recipe-test
+CHECK_TARGETS += package-test run-recipe-test
+run-recipe-test: sdk/component.mk
+	@BUILD="$(BUILD)" $(PYTHON) -B tests/sloplibc/run_recipe_test.py
 package-test: $(LIBC_TEST_PACKAGE)
 	@BUILD="$(BUILD)" LIBC_TEST_SUITES="slopcc=$<" scripts/tests/libc-test.sh

@@ -241,6 +241,22 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
 - `make package-test` (part of `make check`; [sloplibc-001](DECISIONS.md)) — builds the files of the
   SPAM package with the recipe and the pinned `slopcc`, links `libc-test` with that library, and runs all
   of it on the host.
+- `make run-recipe-test` (part of `make check`) — `scripts/run-recipe.py` with small recipes that compile
+  nothing: it must refuse a missing file, an additional file, link or empty directory, and a failure.
+
+## Before a release
+
+No suite here runs the recipe in SPAM's sandbox ([sloplibc-001](DECISIONS.md)). So before an owner sets the
+tag, an agent does it in Slopinux in QEMU, as an ordinary user, with `slopcc-bootstrap` from the `dev`
+repository:
+
+1. Run `make release` here and put `build/release/recipe` into the image.
+2. In Slopinux, run `spam build ./recipe --sign-key KEY --output DIRECTORY` with a throwaway key, install the
+   package into a profile, and run `spam verify`.
+3. Every installed file must have the bytes of `build/release/tree/payload`, with no file missing. Link a
+   program with the installed `start.o`, headers and library, and run it.
+
+[STATUS.md](STATUS.md) says when this was done last.
 
 ## What runs where
 
