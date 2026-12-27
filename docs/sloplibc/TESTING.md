@@ -1,7 +1,7 @@
 # sloplibc tests
 
-Shared rules, deadlines and quality gates: [TESTING.md](../TESTING.md). Statements that cite
-STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](../STATUS-ARCHIVE.md).
+Shared rules, deadlines and quality gates: [TESTING.md](https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md). Statements that cite
+STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://github.com/Slopinux/slopinux/blob/main/docs/STATUS-ARCHIVE.md).
 
 - `make malloc-test-run` (`scripts/tests/malloc-test.sh`, D-121) tests the allocator's
   cost and correctness by counting work, never by timing it. `malloc.c` (the allocator;
@@ -248,5 +248,5 @@ and builds the library from it. All of them link what is built from `sloplibc/`,
 `sloplibc` in `sdk/` (D-260).
 
 Here, `make split-test-sloplibc` writes that repository and tries it with short suites
-([TESTING.md](../TESTING.md)), and `make run-test-sdk` boots `libc-test` there. The suites of
+([TESTING.md](https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md)), and `make run-test-sdk` boots `libc-test` there. The suites of
 `slopcc-build/` that run these tests on the build by `slopcc` stay in Slopinux/slopinux.
