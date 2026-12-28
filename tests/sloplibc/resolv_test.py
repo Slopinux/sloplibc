@@ -10,6 +10,7 @@ compression loops, timeouts with retry to the next server, TC completed over TCP
 connections over every address in order. Nothing leaves loopback; nothing needs root.
 """
 
+import errno
 import os
 import socket
 import subprocess
@@ -328,10 +329,29 @@ class BlackHole:
         self.sock.close()
 
 
-def closed_tcp_port(host):
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind((host, 0))
-        return s.getsockname()[1]
+class ClosedPort:
+    """A port that refuses connections. It stays bound, so no other program can listen there."""
+
+    def __init__(self, family, host):
+        self.sock = socket.socket(family, socket.SOCK_STREAM)
+        self.sock.bind((host, 0))
+        self.port = self.sock.getsockname()[1]
+
+    def close(self):
+        self.sock.close()
+
+
+def server_beside(first, payload):
+    """What first() opens on a port, and a server on the same port of 127.0.0.1. Another program can
+    have that port there, and then this tries another one."""
+    for left in reversed(range(20)):
+        opened = first()
+        try:
+            return opened, OneShotServer(socket.AF_INET, "127.0.0.1", payload, port=opened.port)
+        except OSError as exc:
+            opened.close()
+            if exc.errno != errno.EADDRINUSE or left == 0:
+                raise
 
 
 def connect_cases(server, tmp):
@@ -361,9 +381,14 @@ def connect_cases(server, tmp):
     srv.close()
     check("a name from DNS connects",
           code == 0 and out.endswith("by-dns\n"), f"{code} {out!r} {err!r}")
-    srv = OneShotServer(socket.AF_INET, "127.0.0.1", b"second\n")
+    if have_ipv6_loopback():
+        refuses, srv = server_beside(lambda: ClosedPort(socket.AF_INET6, "::1"), b"second\n")
+    else:
+        refuses, srv = None, OneShotServer(socket.AF_INET, "127.0.0.1", b"second\n")
     code, out, err, _ = connect("both.test", srv.port, 3000, hosts_file=hosts)
     srv.close()
+    if refuses:
+        refuses.close()
     check("the next address is tried when the first (::1) fails",
           code == 0 and out.endswith("second\n"), f"{code} {out!r} {err!r}")
     if have_ipv6_loopback():
@@ -374,8 +399,9 @@ def connect_cases(server, tmp):
               f"{code} {out!r} {err!r}")
     else:
         skip("IPv6 connect (no ::1 here)")
-    port = closed_tcp_port("127.0.0.1")
-    code, out, err, _ = connect("127.0.0.1", port, 3000)
+    refuses = ClosedPort(socket.AF_INET, "127.0.0.1")
+    code, out, err, _ = connect("127.0.0.1", refuses.port, 3000)
+    refuses.close()
     check("a closed port is ECONNREFUSED", code == 1 and "Connection refused" in err,
           f"{code} {err!r}")
     code, out, err, _ = connect("nx.test", 80, 3000)
@@ -387,13 +413,7 @@ def connect_cases(server, tmp):
     hole.close()
     check("a connection that is never answered times out at the limit",
           code == 1 and "timed out" in err and 0.8 <= took < 3, f"{code} {err!r} {took:.2f} s")
-    hole = BlackHole("127.0.0.2")
-    try:
-        srv = OneShotServer(socket.AF_INET, "127.0.0.1", b"shared\n", port=hole.port)
-    except OSError as exc:
-        hole.close()
-        check("bind a server on 127.0.0.1 at the black hole's port", False, str(exc))
-        return
+    hole, srv = server_beside(lambda: BlackHole("127.0.0.2"), b"shared\n")
     share_hosts = write_conf(tmp, "share-hosts", "127.0.0.2 share.test\n127.0.0.1 share.test\n")
     code, out, err, took = connect("share.test", hole.port, 2000, hosts_file=share_hosts)
     srv.close()
