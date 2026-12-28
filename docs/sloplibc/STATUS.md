@@ -28,6 +28,8 @@ Only verified facts, current state only: replace outdated text, do not add a log
   `make run-tests` and `make release` PASS. In QEMU `spam build` made the recipe with
   `slopcc-bootstrap` 0.1.0 from `dev`: all 54 files are those of `make release`, and a program linked with
   them runs. They are also those in the published package `slopcc` 0.1.2, which has the same source.
+  2026-12-28, with the candidate of `sdk-4`: the same three commands PASS, and `make release` writes the
+  `SHA256SUMS` of the published 0.1.0.
 
 ### sloplibc Rust interface (`sloplibc/rust/`)
 
