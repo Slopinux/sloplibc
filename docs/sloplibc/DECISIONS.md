@@ -1,7 +1,7 @@
 # sloplibc decisions
 
-Decisions that apply only to sloplibc. Numbers are shared with every other
-decision file; the rules and the index of all decisions are in
+Decisions that apply only to sloplibc. A new one takes the next number `sloplibc-NNN`; the first was
+001. Those with a number `D-NNN` were made in Slopinux/slopinux; the rules and the index of these are in
 [docs/DECISIONS.md](https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md).
 
 ---
@@ -1320,8 +1320,10 @@ D-162 adds stream synchronization and child handling at process copy.
      `slopcc`, which will need this library (D-261). It reads the list of objects from
      `sloplibc/objects.mk`, so there is no second list.
   2. `make release` runs that same script for the package, so both have the same bytes.
-     `scripts/run-recipe.py` gives it only the files of the source archive, the slopsh of the SDK's test
-     image, and the tools. It refuses a result with a missing or an additional file.
+     `run-recipe.py` gives it only the files of the source archive, the slopsh of the SDK's test
+     image, and the tools. It refuses a result with a missing or an additional file. This script was
+     here first. Since `sdk-4` it is in the SDK, with the rules that fetch the tools and call it, and
+     `settings.mk` only names the files in `RELEASE_RECIPE` (D-280 in Slopinux/slopinux).
   3. `slopcc.release` pins the tools: one line with the SHA-256 and the address of the file that a
      release of `slopcc` published. It is not called `slopcc.lock`, because such a file means the source
      of a library here.

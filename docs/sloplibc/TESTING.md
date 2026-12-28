@@ -241,8 +241,8 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
 - `make package-test` (part of `make check`; [sloplibc-001](DECISIONS.md)) — builds the files of the
   SPAM package with the recipe and the pinned `slopcc`, links `libc-test` with that library, and runs all
   of it on the host.
-- `make run-recipe-test` (part of `make check`) — `scripts/run-recipe.py` with small recipes that compile
-  nothing: it must refuse a missing file, an additional file, link or empty directory, and a failure.
+  The SDK runs the recipe (D-280 in Slopinux/slopinux). `run-recipe-test` there checks that it refuses
+  a recipe that makes something else, and `make check` here makes the package a second time and compares.
 
 ## Before a release
 

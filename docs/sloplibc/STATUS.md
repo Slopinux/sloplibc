@@ -21,7 +21,7 @@ Only verified facts, current state only: replace outdated text, do not add a log
 
 ### The package `sloplibc`
 
-- **State:** SYSTEM-TESTED; not published yet
+- **State:** SYSTEM-TESTED; 0.1.0 is published in `dev` since 2026-12-28
 - **Implemented:** the headers, `lib/start.o` and `lib/libsloplibc.a`, compiled by `slopcc` with the
   recipe ([sloplibc-001](DECISIONS.md))
 - **Tests:** 2026-12-27, locally on x86_64 with KVM and `sdk-3`: `make check` with `package-test`,
@@ -67,11 +67,10 @@ Only verified facts, current state only: replace outdated text, do not add a log
 
 ## Next tasks
 
-1. The first release, 0.1.0. The [step before a release](TESTING.md#before-a-release) was done on
-   2026-12-27, and is needed again only if `sloplibc/` or `recipe/` changes before the tag. An owner sets the
-   tag, signs the package and publishes it in `dev`. That is step 2 of D-261 in
-   [DECISIONS.md](https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md); after it the recipes of
-   the programs can take the library from this package.
+1. The next release, when something in it changes. 0.1.0 is published, so a change of `sloplibc/`, of
+   `recipe/` or of the `slopcc` in `slopcc.release` that gives other files needs a higher `RELEASE_VERSION`.
+   Before the tag, do the [step before a release](TESTING.md#before-a-release); it was last done on
+   2026-12-27, for 0.1.0.
 2. Add helpers as later components need them.
 3. In Slopinux/slopinux, make the SDK from a pinned release, and then remove the copy of these files
    ([what still ties them](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#what-still-ties-sloplibc)).
