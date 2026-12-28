@@ -7,7 +7,6 @@
 #include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <time.h>
 #include <sys/signalfd.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -136,11 +135,20 @@ static int interrupt_read(int restart)
         return 0;
     pid_t parent = getpid(), child = fork();
     if (child == 0) {
-        const struct timespec delay = {0, 10000000};
-        for (int i = 0; i < 3; i++)
-            if (nanosleep(&delay, NULL) != 0 || kill(parent, SIGUSR1) != 0)
+        struct pollfd reader = {.fd = fds[1]};
+        if (close(fds[0]) != 0)
+            _exit(1);
+        /* On a busy computer the parent can be late, and signals before its read interrupt nothing.
+         * So without SA_RESTART one comes every 10 ms until the parent has closed the pipe after
+         * its read, which poll reports at the other end. At most for 30 s, so nothing can hang. */
+        for (int i = 0; i < (restart ? 3 : 3000); i++) {
+            int closed = poll(&reader, 1, 10);
+            if (closed != 0)
+                _exit(closed == 1 && !restart ? 0 : 1);
+            if (kill(parent, SIGUSR1) != 0)
                 _exit(1);
-        _exit(!restart || write(fds[1], "x", 1) == 1 ? 0 : 1);
+        }
+        _exit(restart && write(fds[1], "x", 1) == 1 ? 0 : 1);
     }
     if (close(fds[1]) != 0 || child < 0) {
         if (close(fds[0]) != 0)
@@ -150,11 +158,13 @@ static int interrupt_read(int restart)
     char byte;
     ssize_t n = read(fds[0], &byte, 1);
     int ok = (restart ? n == 1 && byte == 'x' : n == -1 && errno == EINTR) && caught == SIGUSR1;
+    if (close(fds[0]) != 0)
+        ok = 0;
     pid_t ret;
     do {
         ret = waitpid(child, &status, 0);
     } while (ret < 0 && errno == EINTR);
-    return close(fds[0]) == 0 && ok && ret == child && WIFEXITED(status) && !WEXITSTATUS(status);
+    return ok && ret == child && WIFEXITED(status) && !WEXITSTATUS(status);
 }
 
 static void test_sigaction(void)
