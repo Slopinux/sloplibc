@@ -29,16 +29,20 @@ char *strerror(int error)
     case EFAULT: return "Bad address";
     case EBUSY: return "Device or resource busy";
     case EEXIST: return "File exists";
+    case EXDEV: return "Cross-device link";
     case ENODEV: return "No such device";
     case ENOTDIR: return "Not a directory";
     case EISDIR: return "Is a directory";
     case EINVAL: return "Invalid argument";
+    case ENFILE: return "Too many open files in system";
     case EMFILE: return "Too many open files";
     case ENOTTY: return "Inappropriate ioctl for device";
+    case ETXTBSY: return "Text file busy";
     case EFBIG: return "File too large";
     case ENOSPC: return "No space left on device";
     case ESPIPE: return "Illegal seek";
     case EROFS: return "Read-only file system";
+    case EMLINK: return "Too many links";
     case EPIPE: return "Broken pipe";
     case ERANGE: return "Numerical result out of range";
     case EDEADLK: return "Resource deadlock avoided";
@@ -46,6 +50,7 @@ char *strerror(int error)
     case ENOSYS: return "Function not implemented";
     case ENOTEMPTY: return "Directory not empty";
     case ELOOP: return "Too many levels of symbolic links";
+    case ENODATA: return "No data available";
     case EPROTO: return "Protocol error";
     case EBADMSG: return "Bad message";
     case EOVERFLOW: return "Value too large for defined data type";
@@ -71,6 +76,7 @@ char *strerror(int error)
     case EHOSTUNREACH: return "No route to host";
     case EALREADY: return "Operation already in progress";
     case EINPROGRESS: return "Operation now in progress";
+    case EDQUOT: return "Disk quota exceeded";
     default:
         {
             /* Keep a small decimal rendering for errors not listed yet. */

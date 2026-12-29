@@ -26,16 +26,20 @@ int *__errno_location(void);
 #define EFAULT       14
 #define EBUSY        16
 #define EEXIST       17
+#define EXDEV        18
 #define ENODEV       19
 #define ENOTDIR      20
 #define EISDIR       21
 #define EINVAL       22
+#define ENFILE       23
 #define EMFILE       24
 #define ENOTTY       25
+#define ETXTBSY      26
 #define EFBIG        27
 #define ENOSPC       28
 #define ESPIPE       29
 #define EROFS        30
+#define EMLINK       31
 #define EPIPE        32
 #define ERANGE       34
 #define EDEADLK      35
@@ -69,5 +73,6 @@ int *__errno_location(void);
 #define EHOSTUNREACH 113
 #define EALREADY     114
 #define EINPROGRESS  115
+#define EDQUOT       122
 
 #endif
