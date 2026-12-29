@@ -29,6 +29,7 @@ char *strerror(int error)
     case EFAULT: return "Bad address";
     case EBUSY: return "Device or resource busy";
     case EEXIST: return "File exists";
+    case EXDEV: return "Cross-device link";
     case ENODEV: return "No such device";
     case ENOTDIR: return "Not a directory";
     case EISDIR: return "Is a directory";

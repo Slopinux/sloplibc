@@ -451,6 +451,7 @@ static void test_errors(void)
     if (!libc_test_is_init) {
         expect(lstat("/proc/self/exe", &st) == 0 && S_ISLNK(st.st_mode),
                "lstat does not follow a symlink");
+        EXPECT_ERR(rename(FILE_A, "/proc/renamed"), EXDEV, "rename to another filesystem");
         expect(stat("/proc/self/exe", &st) == 0 && S_ISREG(st.st_mode),
                "stat follows a symlink");
     }

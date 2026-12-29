@@ -193,6 +193,9 @@ static void test_strerror(void)
     text = strerror(EFBIG);
     expect(text != NULL && strcmp(text, "File too large") == 0,
            "strerror describes EFBIG (the resolver's over-large hosts file)");
+    text = strerror(EXDEV);
+    expect(EXDEV == 18 && text != NULL && strcmp(text, "Cross-device link") == 0,
+           "strerror describes EXDEV");
     text = strerror(999999);
     expect(text != NULL && text[0] != '\0', "strerror describes an unknown error");
     text = strerror(0);
