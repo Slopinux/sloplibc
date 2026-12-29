@@ -183,6 +183,17 @@ static void test_strrchr(void)
 
 static void test_strerror(void)
 {
+    static const struct {
+        int error, number;
+        const char *text, *name;
+    } described[] = {
+        { EXDEV, 18, "Cross-device link", "strerror describes EXDEV" },
+        { ENFILE, 23, "Too many open files in system", "strerror describes ENFILE" },
+        { ETXTBSY, 26, "Text file busy", "strerror describes ETXTBSY" },
+        { EMLINK, 31, "Too many links", "strerror describes EMLINK" },
+        { ENODATA, 61, "No data available", "strerror describes ENODATA" },
+        { EDQUOT, 122, "Disk quota exceeded", "strerror describes EDQUOT" },
+    };
     const char *text = strerror(ENOENT);
 
     expect(text != NULL && strcmp(text, "No such file or directory") == 0,
@@ -193,9 +204,11 @@ static void test_strerror(void)
     text = strerror(EFBIG);
     expect(text != NULL && strcmp(text, "File too large") == 0,
            "strerror describes EFBIG (the resolver's over-large hosts file)");
-    text = strerror(EXDEV);
-    expect(EXDEV == 18 && text != NULL && strcmp(text, "Cross-device link") == 0,
-           "strerror describes EXDEV");
+    for (size_t i = 0; i < sizeof described / sizeof *described; i++) {
+        text = strerror(described[i].error);
+        expect(described[i].error == described[i].number && text != NULL &&
+               strcmp(text, described[i].text) == 0, described[i].name);
+    }
     text = strerror(999999);
     expect(text != NULL && text[0] != '\0', "strerror describes an unknown error");
     text = strerror(0);
