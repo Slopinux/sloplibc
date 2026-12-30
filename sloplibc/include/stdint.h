@@ -3,8 +3,8 @@
 
 /*
  * Slopinux freestanding <stdint.h> (C17 7.20) for x86_64. The types come from the
- * compiler's predefined macros, not from a host header. Only the exact-width,
- * pointer-sized and greatest-width types and their limits are provided (Stage 9 #1).
+ * compiler's predefined macros, not from a host header. The fast types are as wide as in
+ * the x86_64 ABI of Linux: 8 bits, otherwise 64.
  */
 
 typedef __INT8_TYPE__ int8_t;
@@ -19,6 +19,23 @@ typedef __INTPTR_TYPE__ intptr_t;
 typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __INTMAX_TYPE__ intmax_t;
 typedef __UINTMAX_TYPE__ uintmax_t;
+
+typedef int8_t int_least8_t;
+typedef int16_t int_least16_t;
+typedef int32_t int_least32_t;
+typedef int64_t int_least64_t;
+typedef uint8_t uint_least8_t;
+typedef uint16_t uint_least16_t;
+typedef uint32_t uint_least32_t;
+typedef uint64_t uint_least64_t;
+typedef int8_t int_fast8_t;
+typedef int64_t int_fast16_t;
+typedef int64_t int_fast32_t;
+typedef int64_t int_fast64_t;
+typedef uint8_t uint_fast8_t;
+typedef uint64_t uint_fast16_t;
+typedef uint64_t uint_fast32_t;
+typedef uint64_t uint_fast64_t;
 
 #define INT8_MIN   (-__INT8_MAX__ - 1)
 #define INT16_MIN  (-__INT16_MAX__ - 1)
@@ -39,6 +56,40 @@ typedef __UINTMAX_TYPE__ uintmax_t;
 #define INTMAX_MAX  __INTMAX_MAX__
 #define UINTMAX_MAX __UINTMAX_MAX__
 #define SIZE_MAX    __SIZE_MAX__
+#define INT_LEAST8_MIN  INT8_MIN
+#define INT_LEAST8_MAX  INT8_MAX
+#define UINT_LEAST8_MAX UINT8_MAX
+#define INT_LEAST16_MIN  INT16_MIN
+#define INT_LEAST16_MAX  INT16_MAX
+#define UINT_LEAST16_MAX UINT16_MAX
+#define INT_LEAST32_MIN  INT32_MIN
+#define INT_LEAST32_MAX  INT32_MAX
+#define UINT_LEAST32_MAX UINT32_MAX
+#define INT_LEAST64_MIN  INT64_MIN
+#define INT_LEAST64_MAX  INT64_MAX
+#define UINT_LEAST64_MAX UINT64_MAX
+#define INT_FAST8_MIN   INT8_MIN
+#define INT_FAST8_MAX   INT8_MAX
+#define UINT_FAST8_MAX  UINT8_MAX
+#define INT_FAST16_MIN   INT64_MIN
+#define INT_FAST16_MAX   INT64_MAX
+#define UINT_FAST16_MAX  UINT64_MAX
+#define INT_FAST32_MIN   INT64_MIN
+#define INT_FAST32_MAX   INT64_MAX
+#define UINT_FAST32_MAX  UINT64_MAX
+#define INT_FAST64_MIN   INT64_MIN
+#define INT_FAST64_MAX   INT64_MAX
+#define UINT_FAST64_MAX  UINT64_MAX
+#define PTRDIFF_MIN (-__PTRDIFF_MAX__ - 1)
+#define PTRDIFF_MAX __PTRDIFF_MAX__
+#define SIG_ATOMIC_MIN INT32_MIN
+#define SIG_ATOMIC_MAX INT32_MAX
+#ifndef WCHAR_MAX
+#define WCHAR_MIN   INT32_MIN
+#define WCHAR_MAX   INT32_MAX
+#endif
+#define WINT_MIN    0U
+#define WINT_MAX    UINT32_MAX
 
 #define INT8_C(c)   __INT8_C(c)
 #define INT16_C(c)  __INT16_C(c)

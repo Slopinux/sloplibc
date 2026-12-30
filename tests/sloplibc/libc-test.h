@@ -6,6 +6,8 @@ void expect(int condition, const char *what);
 
 /* Non-zero when running as /init in QEMU (D-012): host-only checks are skipped. */
 extern int libc_test_is_init;
+/* Records a check that this computer does not allow; the script prints it. In libc-test-sandbox.c. */
+void note_skip(const char *reason);
 
 /* Non-zero in the host run under a low RLIMIT_AS (SLOP_TEST_MALLOC_LIMIT=1). */
 extern int libc_test_malloc_limited;
@@ -16,6 +18,7 @@ void test_ctype(void);
 void test_files(void);
 void test_process(void);
 void test_paths(const char *binary);
+void test_system(const char *binary);
 void test_thread(void);
 void test_fork_locks(void);
 void test_keys(void);
@@ -23,6 +26,7 @@ void test_pthread(void);
 int test_parallel_exit(void);
 void test_last_thread(void);
 void test_signals(void);
+void test_jumps(void);
 void test_sockets(void);
 void test_slopio(void);
 void test_inet(void);
@@ -30,6 +34,10 @@ void test_filesystem(void);
 void test_env(void);
 void test_math(void);
 void test_mtrans(void);
+void test_numbers(void);
+void test_input(void);
+void test_sorting(void);
+void test_rest(void);
 void test_time(void);
 void test_printf(void);
 void test_float(void);
@@ -44,5 +52,8 @@ void test_mman(void);
 
 /* Host-only fuzz harness for build/bin/libc-test: parse every file in DIR. */
 int libc_test_config_fuzz(const char *directory);
+
+/* The commands of the shell that test_system starts: this program again. */
+int libc_test_shell(const char *command);
 
 #endif

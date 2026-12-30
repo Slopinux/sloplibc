@@ -15,6 +15,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -860,9 +862,110 @@ static void test_fuzz(void)
     expect(runs == 300 * FUZZ_FILES, "every fuzz iteration ran");
 }
 
+/* Never changes the clock of the host: a user may not, and root is not asked there. */
+static void test_set_clock(void)
+{
+    struct timespec now = {0, 1000000000L};
+
+    errno = 0;
+    if (clock_settime(12345, &now) == -1 && errno == EPERM && !libc_test_is_init) {
+        /* The kernel looks for the clock before it asks who may set it (posix-timers.c). So this comes
+         * from a filter, such as the default seccomp profile of a container. */
+        note_skip("clock_settime: refused by a system-call filter (EPERM for a clock that does not exist)");
+        return;
+    }
+    errno = 0;
+    expect(clock_settime(12345, &now) == -1 && errno == EINVAL, "clock_settime of an unknown clock");
+    errno = 0;
+    expect(clock_settime(CLOCK_REALTIME, &now) == -1 && errno == EINVAL,
+           "clock_settime with a whole second of nanoseconds");
+    now.tv_nsec = -1;
+    errno = 0;
+    expect(clock_settime(CLOCK_REALTIME, &now) == -1 && errno == EINVAL,
+           "clock_settime with negative nanoseconds");
+    errno = 0;
+    expect(clock_settime(CLOCK_REALTIME, NULL) == -1 && errno == EFAULT, "clock_settime from NULL");
+    errno = 0;
+    expect(clock_gettime(CLOCK_MONOTONIC, &now) == 0 &&
+           clock_settime(CLOCK_MONOTONIC, &now) == -1 && errno == EINVAL,
+           "clock_settime of a clock that nobody can set");
+    if (geteuid() != 0) {
+        errno = 0;
+        expect(clock_gettime(CLOCK_REALTIME, &now) == 0 &&
+               clock_settime(CLOCK_REALTIME, &now) == -1 && errno == EPERM,
+               "clock_settime by an ordinary user");
+    } else if (libc_test_is_init) {
+        struct timespec later = {4102444800, 0}; /* 2100-01-01 */
+
+        expect(clock_gettime(CLOCK_REALTIME, &now) == 0 && clock_settime(CLOCK_REALTIME, &later) == 0 &&
+               time(NULL) >= later.tv_sec && time(NULL) < later.tv_sec + 60 &&
+               clock_settime(CLOCK_REALTIME, &now) == 0 && time(NULL) < later.tv_sec,
+               "root sets the clock");
+    }
+}
+
+static void test_asctime(void)
+{
+    char text[27] = "";
+    struct tm tm = {.tm_sec = 52, .tm_min = 3, .tm_hour = 1, .tm_mday = 16, .tm_mon = 8,
+                    .tm_year = 73, .tm_wday = 0};
+    time_t when = 1000000000;
+
+    text[26] = '#';
+    expect(strcmp(asctime(&tm), "Sun Sep 16 01:03:52 1973\n") == 0, "asctime");
+    tm.tm_mday = 6;
+    tm.tm_year = 9999 - 1900;
+    expect(asctime_r(&tm, text) == text && strcmp(text, "Sun Sep  6 01:03:52 9999\n") == 0,
+           "asctime_r");
+    tm.tm_year++;
+    errno = 0;
+    expect(asctime_r(&tm, text) == NULL && errno == EOVERFLOW && text[26] == '#',
+           "asctime_r of a year with five digits");
+    tm.tm_year = 0;
+    tm.tm_wday = 7;
+    tm.tm_mon = -1;
+    expect(strcmp(asctime(&tm), "??? ???  6 01:03:52 1900\n") == 0, "asctime of no day and no month");
+    expect(setenv("TZ", "EST5", 1) == 0 && strcmp(ctime(&when), "Sat Sep  8 20:46:40 2001\n") == 0 &&
+           ctime_r(&when, text) == text && strcmp(text, ctime(&when)) == 0, "ctime uses the time zone");
+    when = 0x7fffffffffffffffL;
+    errno = 0;
+    expect(ctime(&when) == NULL && errno == EOVERFLOW, "ctime of a time without a year");
+}
+
+static void test_timeval(void)
+{
+    struct timeval now = {0, -1};
+    struct timeval times[2] = {{1000000000, 999999}, {1000000001, 5}};
+    struct stat st;
+    time_t before = time(NULL);
+    int fd = open("slop-time-a", O_WRONLY | O_CREAT, 0600);
+
+    expect(gettimeofday(&now, NULL) == 0 && now.tv_sec >= before && now.tv_sec <= before + 60 &&
+           now.tv_usec >= 0 && now.tv_usec < 1000000, "gettimeofday");
+    if (fd < 0) {
+        expect(0, "make a file for utimes");
+        return;
+    }
+    expect(utimes("slop-time-a", times) == 0 && fstat(fd, &st) == 0 &&
+           st.st_atim.tv_sec == 1000000000 && st.st_atim.tv_nsec == 999999000 &&
+           st.st_mtim.tv_sec == 1000000001 && st.st_mtim.tv_nsec == 5000, "utimes");
+    expect(utimes("slop-time-a", NULL) == 0 && fstat(fd, &st) == 0 && st.st_mtim.tv_sec >= before - 1,
+           "utimes with the time of now");
+    times[1].tv_usec = 1000000;
+    errno = 0;
+    expect(utimes("slop-time-a", times) == -1 && errno == EINVAL, "utimes with a whole second");
+    times[1].tv_usec = 18446744073709552; /* 1000 times this is 384 more than 2^64 */
+    errno = 0;
+    expect(utimes("slop-time-a", times) == -1 && errno == EINVAL, "utimes with a huge number");
+    expect(close(fd) == 0 && unlink("slop-time-a") == 0, "remove the file of utimes");
+}
+
 void test_time(void)
 {
     test_clocks();
+    test_set_clock();
+    test_asctime();
+    test_timeval();
     test_calendar_isolation();
     test_gmtime();
     test_strftime();

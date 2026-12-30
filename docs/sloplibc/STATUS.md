@@ -71,7 +71,8 @@ Only verified facts, current state only: replace outdated text, do not add a log
    After it a change of `sloplibc/`, of `recipe/` or of the `slopcc` in `slopcc.release` that gives other files
    needs a higher `RELEASE_VERSION`. Before the tag, do the
    [step before a release](TESTING.md#before-a-release); it was last done on 2026-12-29, for 0.1.1.
-2. Add helpers as later components need them.
+2. A version after 0.1.1 with the headers and functions of [sloplibc-002](DECISIONS.md) to
+   sloplibc-007, which are on this branch and in no release yet.
 3. `slopcc` 0.2.0 without its own copy of these files, when all recipes use this package
    ([step 4 of D-261](https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md)).
 
@@ -146,7 +147,7 @@ Target list in `../ROADMAP.md` Stage 2.
 | pthread lifecycle and TLS destructors | integration-tested (D-163/164) | `libc-test-pthread.c`, `libc-test-thread.c`, `libc-test-keys.c`, `tests/rust/abi.rs`: host and KVM, including explicit exit, join race, detached reclamation and Rust `Drop` |
 | `abort` | implemented | host modes: status 134 with SIGABRT normal, blocked and inherited-ignored; stdio not flushed |
 | `abs` `labs` `llabs` `div` `ldiv` `lldiv` | implemented | `libc-test-math.c` (signs of quotient and remainder, LONG_MAX range), host and QEMU |
-| `fabs` `copysign` `floor` `ceil` `trunc` `round` `fmod` `sqrt` `fmin` `fmax` | implemented (double only, errno never set, D-016) | `libc-test-math.c`: 5,282 generated cases bit for bit (signed zeros, ties, 2^52 boundaries, subnormals, inf, quiet and signaling NaN); 3 million scratch differential cases against glibc |
+| `fabs` `copysign` `floor` `ceil` `trunc` `round` `fmod` `sqrt` `fmin` `fmax` | implemented (errno never set, D-016; the `float` variants are below) | `libc-test-math.c`: 5,282 generated cases bit for bit (signed zeros, ties, 2^52 boundaries, subnormals, inf, quiet and signaling NaN); 3 million scratch differential cases against glibc |
 | `isnan` `isinf` `isfinite` `isnormal` `signbit` `fpclassify`, `NAN` `INFINITY` `HUGE_VAL` | implemented (compiler builtins, inline) | `libc-test-math.c` |
 | `frexp` `ldexp` `scalbn` `modf` and their `f`/`l` variants | implemented (exact; D-018) | `libc-test-mtrans.c`: 2,634 generated cases over all three types (signed zeros, inf, NaN, subnormals, the largest finite values, rounding into the subnormal range including ties and the double-rounding cases, overflow, `int` shift limits), bit for bit; mutation-checked (a narrowed clamp and a double-rounding pre-scale are both caught) |
 | extended-pair arithmetic (internal, `xpair.h`) and the x87 control word | implemented (D-018) | `libc-test-mtrans.c`: TwoSum both orders, exact Dekker product, pair division, x87 precision 64-bit and round-to-nearest checked |
@@ -164,3 +165,43 @@ Target list in `../ROADMAP.md` Stage 2.
 | `localtime` `localtime_r` `tzset` `tzname` `timezone` `daylight` | implemented (D-016) | `libc-test-time.c`: 24 zones (POSIX strings, TZif v1–v3 files), 1,168 generated cases, RFC 8536 cases, rule periods (overlapping ends, southern and cross-year periods, order-swapping rules), invalid TZ, TZ changes, `/etc/localtime` (host), `..` refusal, 19 corrupted files, limit files, 4,200 fuzzed files |
 | `mktime` | implemented (D-016) | `libc-test-time.c`: 1,456 generated cases (every tm_isdst hint, around transitions, normalisation) and hand-tested repeated/skipped hours |
 | `strftime` | implemented (C locale) | `libc-test-time.c`: 261 generated cases over all conversions and modifiers, ISO weeks around new year, short buffers, out-of-range fields |
+| `limits.h` `float.h` `stdbool.h` `stdalign.h` `stdnoreturn.h` `iso646.h`; `wchar_t` and `max_align_t` in `stddef.h` | implemented (sloplibc-002); C17 asks for the six headers also of a freestanding compiler | `header-test`: every value against GCC's, with GCC, Clang and `slopcc` |
+| `strtol` `strtoul` `strtoll` `strtoull` `strtoimax` `strtoumax` `atoi` `atol` `atoll`; `imaxabs` `imaxdiv` | implemented (sloplibc-003) | `libc-test-number.c`: the limits of each type, every kind of prefix and base, where the number ends, ERANGE and EINVAL; `compare-host` |
+| `strtod` `strtof` `atof` | implemented: rounded correctly for any number of digits, hexadecimal, `inf` and `nan` (sloplibc-003) | `libc-test-number.c`: 1,626 generated numbers with the exact result as `double` and `float` and the expected `errno` (halves between two numbers with up to 767 digits, the smallest and the largest numbers), 45 texts for where the number ends, a million digits; `compare-host`: 1.5 million texts give the bits, the end and the `errno` of glibc 2.44; mutation-checked |
+| `inttypes.h`; the least and fast types of `stdint.h` | implemented | `libc-test-number.c`, `header-test` |
+| `fgets` `getline` `getdelim` `ungetc` | implemented (sloplibc-004) | `libc-test-input.c`: size limits, NUL bytes, last lines without a newline, read errors, lines that just fill the memory, `ungetc` of several bytes, at the start and the end of a file, unbuffered, and after `scanf` looked at a new block; `compare-host` |
+| `fseek` `fseeko` `ftell` `ftello` `rewind` `fgetpos` `fsetpos` | implemented (sloplibc-004) | `libc-test-input.c`: every origin, changes between reading and writing, appending streams, pipes (`ESPIPE`), `EINVAL` and `EOVERFLOW`; `compare-host`: 40,000 files with 30 random operations each behave as with glibc 2.44 |
+| `setvbuf` `setbuf` `fdopen` `remove` `perror` | implemented (sloplibc-004) | `libc-test-input.c` |
+| `scanf` `fscanf` `sscanf` `vscanf` `vfscanf` `vsscanf` | implemented without `L`, wide characters and `m`, which fail with EINVAL (sloplibc-004) | `libc-test-input.c`: every conversion and length, what ends a scan, 23 refused formats that read nothing, read errors; `compare-host`: 1 million random texts and formats, every difference explained; mutation-checked |
+| `qsort` `bsearch` | implemented (heapsort, sloplibc-005) | `libc-test-sort.c`: nine patterns with every length to 129 and with 20,000 elements, counted comparisons, McIlroy's adversary for quicksort, elements of 1 to 101 bytes, a comparison function without an order; mutation-checked |
+| `rand` `srand` | implemented, not for secrets (sloplibc-005) | `libc-test-sort.c`: numbers calculated in Python, repeatable, evenly spread |
+| `strncat` `strspn` `strcspn` `strpbrk` `strnlen` `strndup`; `strcasecmp` `strncasecmp` `ffs` `bzero` (`strings.h`) | implemented (ASCII, D-014) | `libc-test-string.c`; `compare-host`: 1 million random calls as with glibc 2.44 |
+| `asctime` `asctime_r` `ctime` `ctime_r` | implemented; `EOVERFLOW` for a year that needs more than four characters, one array per thread | `libc-test-time.c`; `compare-host`: 1 million random times as with glibc 2.44 |
+| `clock_settime`; `gettimeofday` `utimes` (`sys/time.h`) | implemented | `libc-test-time.c`: EINVAL for a wrong clock or wrong nanoseconds, EPERM for an ordinary user, and in QEMU root sets the clock and sets it back; on the host root is never asked to |
+| `setjmp` `longjmp` `sigsetjmp` `siglongjmp` | implemented in assembly (sloplibc-006) | `libc-test-jump.c`: the value, variables in registers and on the stack, leaving a signal handler 100 times, the mask in both directions, threads; compiled by GCC and by `slopcc` at `-O0` and `-O1`; every restored register mutation-checked |
+| `signal` `alarm` `pause` `getitimer` `setitimer` `usleep` `wait` `dup` `execv` `getppid` | implemented | `libc-test-system.c`, host and QEMU |
+| `system` | implemented with `/bin/slopsh` (sloplibc-006) | `libc-test-system.c`: with the test program as the shell: status, a missing shell, signals of the caller and of the command, several threads; tried once by hand in QEMU with the real `slopsh` (2026-12-30) |
+| `assert.h` `locale.h` (only "C") `getopt` `getopt_long` | implemented (sloplibc-007) | `libc-test-rest.c`; `compare-host`: 500,000 random command lines give the results and the order of the words of glibc 2.44 |
+| `wchar.h`: `wcslen` `wcscpy` `wcsncpy` `wcscat` `wcscmp` `wcsncmp` `wcschr` `wcsrchr` `wcsstr` `wmemcpy` `wmemmove` `wmemset` `wmemcmp` `wmemchr` | implemented; no conversion from or to bytes | `libc-test-rest.c` |
+| `fabsf` `copysignf` `floorf` `ceilf` `truncf` `roundf` `fmodf` `sqrtf` `fminf` `fmaxf`; `M_PI` and the other constants | implemented | `libc-test-rest.c`; `compare-host`: 500,000 random pairs give the bits of glibc 2.44 |
+| `pthread_mutex_*` `pthread_mutexattr_*` (normal, recursive, error-checking) | implemented (sloplibc-007) | `libc-test-rest.c`: four threads and one counter, every type, a foreign thread, `EBUSY` `EPERM` `EDEADLK`; host and QEMU |
+
+## What does not exist
+
+A program that needs one of these does not compile or link. Nothing here is declared in a header.
+
+| Header | Missing |
+|---|---|
+| no such header | `complex.h`, `fenv.h`, `stdatomic.h`, `tgmath.h`, `threads.h`, `uchar.h`, `wctype.h` |
+| `inttypes.h` | `wcstoimax`, `wcstoumax` |
+| `stdlib.h` | `strtold`, `aligned_alloc`, `quick_exit`, `at_quick_exit`, `_Exit`, the multibyte functions (`mblen`, `mbtowc`, `mbstowcs`, ...), `mkstemp`, `putenv`, `random` |
+| `stdio.h` | `freopen`, `popen`, `pclose`, `tmpfile`, `tmpnam`, `dprintf`, `asprintf`, `open_memstream`, `fmemopen`, `flockfile` and the `_unlocked` functions; `long double` and wide characters in formats, `%n` in `printf`, `%m...` in `scanf` |
+| `string.h`, `strings.h` | `strcoll`, `strxfrm`, `stpcpy`, `strsep`, `strlcpy`, `memrchr`, `memmem`, `strsignal`, `strerror_r`, `index`, `rindex`, `bcopy` |
+| `time.h`, `sys/time.h` | `timespec_get`, `clock_getres`, `clock_nanosleep`, `strptime`, the `timer_` functions; `select`, `settimeofday`, `struct timezone`, `timeradd` and the like |
+| `unistd.h`, `sys/wait.h` | `execl`, `execlp`, `execle`, `fexecve`, `dup3`, `truncate`, `lchown`, `nice`, `ttyname`, `getlogin`, `gethostname`, `sysconf`, `pathconf`, `getsid`, `getpgid`, `waitid` |
+| `signal.h` | `sigsuspend`, `sigwait`, `sigtimedwait`, `sigqueue`, `pthread_sigmask`, `pthread_kill`, `psignal`, the names of real-time signals |
+| `getopt.h` | `getopt_long_only` |
+| `wchar.h` | `mbstate_t` and every conversion (`mbrtowc`, `btowc`, `wcstol`, ...), `wprintf`, `fgetwc` and the like, `wcsspn`, `wcscspn`, `wcspbrk`, `wcstok`, `wcscoll`, `wcsftime` |
+| `locale.h` | `newlocale`, `uselocale` and the functions with `_l` |
+| `math.h` | `rint`, `nearbyint`, `lrint`, `lround`, `remainder`, `remquo`, `fma`, `fdim`, `nextafter`, `ilogb`, `logb`, `nan`, `erf`, `tgamma`, `lgamma`, the comparison macros; `fabsl`, `floorl`, `sqrtl` and the other exact functions for `long double` |
+| `pthread.h` | condition variables, `pthread_once`, read-write locks, spin locks, barriers, semaphores, `pthread_mutex_timedlock`, robust and shared mutexes, `pthread_cancel` |

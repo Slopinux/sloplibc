@@ -160,6 +160,7 @@ D-162 adds stream synchronization and child handling at process copy.
 - **Consequences:** not thread-safe. `getchar` on a terminal sees whole lines (kernel
   canonical mode), as everywhere. No `fseek`/`ftell`, `setvbuf`, `fgets`, `ungetc`, `fileno`
   or `perror` yet: each arrives with the first component that needs it.
+  Update (2026-12-30, sloplibc-004): they exist now.
   Update (2026-12-22, D-198): `fileno` now exposes the descriptor of a live
   stream for `xxd`'s identity check. The stream retains ownership.
 
@@ -1335,3 +1336,113 @@ D-162 adds stream synchronization and child handling at process copy.
 - **Limits:** the script does not run in SPAM's sandbox in CI. An agent does that in QEMU for every
   release. The recipe takes any version of `slopcc-bootstrap`: another one can give other bytes. If
   `slopcc-bootstrap` is dropped (D-266, item 7), the recipe needs another compiler.
+
+## sloplibc-002 — The library has what ordinary C programs need, not only what Slopinux needs
+
+- **Date:** 2026-12-30 · **Status:** proposed for review. It replaces the rule of D-015 and D-016 that a
+  function comes with the first component that needs it.
+- **Problem:** `slopcc` can be installed, so users compile their own programs. Most small programs from a
+  C book did not compile: `<limits.h>`, `fgets`, `atoi`, `qsort` and others were missing (issue #9).
+- **Choice:**
+  1. The headers and functions of issue #9, and the close relatives that the same page of the standard
+     describes (`strtoul` with `strtol`), written from C17 and POSIX.1-2017.
+  2. A header declares only what exists. `make header-test` links every declared function.
+     [STATUS.md](STATUS.md#what-does-not-exist) lists what does not exist.
+  3. New functions are in object files of their own, by topic. A program gets only the objects that it
+     uses, so the programs of Slopinux do not grow. New code does not go into `string.c`, `stdio.c` or
+     another file that every program links, unless it must.
+  4. Public headers write attributes as `__name__`. `<stdnoreturn.h>` makes `noreturn` a macro, and
+     Clang, GCC and `slopcc` refuse what it makes of `__attribute__((noreturn))`.
+- **Alternatives:** only the six headers that C17 asks of a freestanding compiler would leave a user
+  without a way to read a number or a line.
+
+## sloplibc-003 — Numbers from text are exact
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **Problem:** nothing could read a number. The usual loop that multiplies a `double` by 10 is wrong in the
+  last digit for many inputs, and then `printf` and `strtod` do not agree.
+- **Choice:**
+  1. `strtod` and `strtof` work with integers only, as `printf` does (D-015): the digits times a power of
+     5, computed exactly, divided bit by bit, rounded once, half to even. `strtof` rounds the
+     exact value, not the `double`.
+  2. 770 digits are kept. A half between two numbers has at most 767 significant digits, so of the rest it only
+     matters whether one is not 0. So the time grows only with the length of the text, and the stack use is
+     about 2 KiB.
+  3. ERANGE is set for a number that is too large, and for one that is inexact and, after rounding, below
+     every normal number. glibc does the same.
+  4. One reader takes the text one character at a time. `strtod` and `scanf` share it, so both accept the
+     same numbers.
+  5. `atoi` keeps the low 32 bits of a number that does not fit, where the standard says nothing.
+- **Not there:** `strtold`. It needs an integer about fifteen times as large, and `printf` has no `L`
+  either (D-015). The text in `nan(text)` is accepted and ignored.
+
+## sloplibc-004 — Input in stdio, and what `scanf` accepts
+
+- **Date:** 2026-12-30 · **Status:** proposed for review; extends D-015 and D-162.
+- **Streams:** the new functions use the buffer, the locks and the sticky indicators that were there.
+  - `ungetc` puts the byte back into the buffer. Functions that only look at the next byte leave one byte of
+    the buffer free, so `ungetc` also works after `scanf` stopped at the first byte of a new block.
+  - `fseek` gives up what was read ahead. `ftell` writes pending output first, so it is also right for a
+    stream that appends.
+  - `setvbuf` refuses (`EINVAL`) when it would lose data. The size counts only together with an array.
+  - After a read error `fgets` and `getline` report the error and not the part of a line that they have.
+  - `fopen` is in a file of its own now, so a program that only prints does not get it.
+- **`scanf`:** `d i o u x X p n c s [ %`, `a e f g`, every length for integers, `l` for `double`, `*` and a
+  width.
+  - `L`, wide characters, `%ms` and `N$` fail with EINVAL before anything is read, as in `printf`. A width
+    of 0 and a backwards range such as `[z-a]` do too.
+  - **A number that does not fit is not stored.** The call ends as if the text did not match, with errno
+    ERANGE. C17 leaves this case undefined. Other libraries store the low bits, so `4294967297` for
+    `%d` is a silent 1 there. A number that is too large for `float` or `double` is refused too, and so is a
+    count for `%n`, such as 128 for `%hhn`.
+  - **EOF** means that the input ended, or a read failed, before the first conversion was complete. Later the
+    result is the number of stored items, and `ferror` and errno tell of a read error (POSIX). A conversion
+    with `*` and `%n` count as complete, but not as stored.
+  - `%s` and `%[` without a width stay possible, because C has them. The header warns.
+- **Alternatives:** the low bits as in glibc would let a few existing programs continue with a wrong number.
+
+## sloplibc-005 — `qsort` is a heapsort, `rand` is SplitMix64
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **`qsort`:** a heapsort that goes down to a leaf first. It needs no memory, no recursion and never more
+  than about 1.5 n log2 n comparisons. Equal elements can change their order, as C allows.
+  - A quicksort takes n² steps for input that is made for it, unless a second algorithm takes over. A merge
+    sort needs memory, and then sorting can fail. Both are more code.
+  - The price: a million random `int` take 0.34 s on the build host, 0.12 s with glibc 2.44.
+- **`rand`:** the published generator SplitMix64, 31 bits, `RAND_MAX` 2147483647. Its state changes with one
+  atomic addition, so it needs no lock and no care at `fork`. The numbers for a seed do not change between
+  versions without a new decision. It is not for secrets: `getrandom` is, and the header says so.
+
+## sloplibc-006 — `system` starts `/bin/slopsh`, and `longjmp` restores what the ABI asks for
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **`system`:** runs `/bin/slopsh -c -- COMMAND` with a full path. No environment variable chooses the shell.
+  D-166 stays: `execvp` never starts a shell, only a program that calls `system` does.
+  - As POSIX asks, the caller ignores SIGINT and SIGQUIT and blocks SIGCHLD while the command runs. Threads can
+    do this at the same time: the first one saves the two actions and the last one restores them.
+  - This count is under the lock of the environment, because `fork` takes that lock already.
+  - A program with more rights than its user must not call it: the command sees `PATH` and the rest of the
+    environment.
+- **`setjmp`:** saves the six registers that a call keeps, the stack pointer and the return address, not the
+  signal mask, as on other Linux systems. `sigsetjmp` saves the mask if it is asked to.
+  - GCC and Clang get the attribute `returns_twice`. `slopcc` does not know it, and does not need it: it gives
+    each variable one place for the whole function.
+  - No shadow stack is unwound. The kernel gives one only to a process that asks, and the startup
+    code does not. If it ever does, `longjmp` must change first.
+- **`signal`** keeps the handler installed and restarts system calls (`SA_RESTART`), as on other Linux systems.
+
+## sloplibc-007 — `getopt`, mutexes for programs, `assert`, wide characters and locales
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **`getopt`** follows POSIX and stops at the first operand. `getopt_long` moves operands behind the options, as
+  programs that use it expect; `+`, `-` and POSIXLY_CORRECT work as getopt(3) describes. glibc moves operands in
+  `getopt` too. An array that needs no sorting is not written to, so it can be read-only. `optind = 1` starts with
+  another argv, also in the middle of a word such as `-ab`: getopt remembers the array, the place and the word.
+- **`pthread_mutex_t`** uses the futex lock that protects the library itself (D-157), and also keeps its
+  owner. Unlocking a mutex that this thread does not hold gives EPERM; the private lock would end the program.
+  There are no condition variables yet. They need a design of their own.
+- **`assert`** writes with one `writev` and without stdio, because the thread may hold a stdio lock.
+- **Wide characters:** only functions on arrays of `wchar_t`. D-014 stays: without a locale there is
+  nothing to convert, so `mbrtowc` and wide output are not declared.
+- **`setlocale`** accepts "C", "POSIX" and "", and refuses other names instead of pretending.
+- **`fabsf` and its relatives** calculate as `double`. The exact result for floats is always a float.

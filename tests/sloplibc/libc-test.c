@@ -408,6 +408,8 @@ int main(int argc, char **argv, char **envp)
 
     /* Separate host mode for the script: stderr must be unbuffered, so the formatted
      * text reaches fd 2 before the raw write that follows it. */
+    if (!is_init && argc == 4 && streq(argv[1], "-c") && streq(argv[2], "--"))
+        return libc_test_shell(argv[3]);
     if (!is_init && argc == 2 && streq(argv[1], "slop-stderr-order")) {
         if (fprintf(stderr, "libc-test: stderr ") != 18)
             return 1;
@@ -824,11 +826,13 @@ int main(int argc, char **argv, char **envp)
     test_files();
     test_process();
     test_paths(argv[0]);
+    test_system(argv[0]);
     test_thread();
     test_keys();
     test_pthread();
     test_fork_locks();
     test_signals();
+    test_jumps();
     test_sockets();
     test_slopio();
     test_inet();
@@ -840,6 +844,10 @@ int main(int argc, char **argv, char **envp)
     test_sandbox();
     test_math();
     test_mtrans();
+    test_numbers();
+    test_input();
+    test_sorting();
+    test_rest();
     test_time();
     test_printf();
     test_float();

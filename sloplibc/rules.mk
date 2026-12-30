@@ -352,3 +352,21 @@ resolv-host-test: $(RESOLV_TEST_AUDIT)
     $(LIBC_TEST_UBSAN_OBJS:.o=.d) $(UBSAN_TRAP_OBJ:.o=.d) $(SLOPLIBC_UBSAN_DEBUG_MALLOC:.o=.d) \
     $(LIBC_TEST_UBSAN_DEBUG_OBJS:.o=.d) $(MALLOC_DEBUG_UBSAN_OBJ:.o=.d) \
     $(MALLOC_TEST_IMPLS:.o=.d) $(MALLOC_TEST_OBJS:.o=.d) $(RESOLV_TEST_OBJ:.o=.d)
+
+# The same generated calls for sloplibc and for the C library of this computer. By hand:
+# make compare-host COMPARE_COUNT=1000000 COMPARE_SEED=7
+COMPARE_COUNT  ?= 100000
+COMPARE_SEED   ?= 1
+COMPARE_TOPICS ?= numbers scanf strings times options floats streams
+COMPARE_HOST   := $(BIN)/compare-host
+$(COMPARE_HOST): $(OBJ)/tests/sloplibc/compare-host.o $(SLOPLIBC_START) $(SLOPLIBC_LIB)
+	@mkdir -p $(dir $@)
+	@$(CC) $(LDFLAGS) -o $@ $^
+
+.PHONY: compare-host
+compare-host: $(COMPARE_HOST)
+	@$(CC) -std=c17 -D_DEFAULT_SOURCE -O2 -Wall -Wextra -Wno-stringop-truncation \
+	    -o $(COMPARE_HOST)-libc \
+	    tests/sloplibc/compare-host.c -lm
+	@scripts/tests/compare-host.sh $(COMPARE_HOST) $(COMPARE_HOST)-libc $(BUILD)/test/compare \
+	    $(COMPARE_COUNT) $(COMPARE_SEED) $(COMPARE_TOPICS)

@@ -89,6 +89,11 @@ int ftruncate(int fd, off_t length);
 #define LOCK_UN 8
 int flock(int fd, int operation);
 
+/* Options of the command line; getopt.h describes them. */
+extern char *optarg;
+extern int optind, opterr, optopt;
+int getopt(int argc, char *const argv[], const char *options);
+
 /* access(2) modes: test for existence, or for read/write/execute permission. */
 #define F_OK 0
 #define X_OK 1
@@ -103,6 +108,9 @@ pid_t fork(void);
 int execve(const char *path, char *const argv[], char *const envp[]);
 /* Search PATH unless file contains '/'. ENOEXEC never invokes a shell. */
 int execvp(const char *file, char *const argv[]);
+/* execve with the environment of the caller. */
+int execv(const char *path, char *const argv[]);
+int dup(int fd);
 int dup2(int oldfd, int newfd);
 int pipe(int pipefd[2]);
 int pipe2(int pipefd[2], int flags);
@@ -118,10 +126,20 @@ int tcsetpgrp(int fd, pid_t pgrp);
 /* Sleep for the given seconds; returns the seconds left if a signal interrupted it. */
 unsigned int sleep(unsigned int seconds);
 
+/* Up to 4294 seconds. 0, or -1 with errno EINTR. nanosleep (time.h) also tells what is left. */
+int usleep(useconds_t microseconds);
+
+/* SIGALRM after this many seconds; 0 cancels it. Returns the seconds that were left. */
+unsigned int alarm(unsigned int seconds);
+/* Waits until a signal handler has run; always -1 with errno EINTR. */
+int pause(void);
+
+/* The process that made this one, or the one that adopted it. */
+pid_t getppid(void);
 /* Return the calling process ID, or -1 with errno set. */
 pid_t getpid(void);
 
 /* Terminate the process immediately, without flushing stdio. Never returns. */
-void _exit(int status) __attribute__((noreturn));
+void _exit(int status) __attribute__((__noreturn__));
 
 #endif

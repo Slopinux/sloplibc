@@ -243,6 +243,29 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
   of it on the host.
   The SDK runs the recipe (D-280 in Slopinux/slopinux). `run-recipe-test` there checks that it refuses
   a recipe that makes something else, and `make check` here makes the package a second time and compares.
+- `make header-test` (part of `make check`; `tests/sloplibc/header_test.py`, sloplibc-002) — compiles each
+  public header alone, twice, and after `stdnoreturn.h`, `stdalign.h`, `stdbool.h` and `iso646.h`, whose macros
+  are ordinary words, and all headers together in two orders. It does so with GCC and Clang (`-Wall -Wextra
+  -Wpedantic -Werror`) and with the pinned `slopcc`; without Clang it prints a SKIP line. It compares the
+  values of `limits.h` and `float.h` and the types of `stddef.h` with GCC's own, and links every function that
+  a header declares. A header that declares something that does not exist fails here.
+- `make compare-host` (by hand, not in `make check`; `tests/sloplibc/compare-host.c`, sloplibc-002) — builds
+  one program with sloplibc and with the C library of this computer. Both make the same generated calls,
+  and the script shows every line of output that differs. `COMPARE_COUNT`, `COMPARE_SEED` and
+  `COMPARE_TOPICS` choose how much. The differences that are right, all found with glibc 2.44:
+  - `numbers` (`strtol`, `strtoul`, `strtod`, `strtof`): none. The bits of a NaN behind its sign are not compared, and
+    no unknown base: glibc then leaves `*end` alone, sloplibc sets it to the start of the text.
+  - `scanf`: (1) a number that does not fit is not stored, also with `%hhn` (sloplibc-004); (2) `%2c` with only one byte left does
+    not match, so the result is 0 and not EOF; (3) the same after a conversion with `*` or `%n`, which C17 7.21.6.2p16
+    counts as completed. With a trial build that does (1) and (3) as glibc does, 621 of 1 million rounds
+    differed, all by (2).
+  - `strings` and `times` (`asctime`, `ctime`): none. No year with five digits is tried, where glibc writes more
+    than the 26 bytes that POSIX gives the array.
+  - `options` (`getopt_long`, and `getopt` with a `+`) and `floats`: none. The sign of a new NaN is not compared.
+  - `streams` (random reads, writes, seeks and buffers on a file): none. The program only pushes back the byte
+    that it just read: after another one glibc 2.44 can end with "double free or corruption".
+- `tests/sloplibc/strtod-cases.h` comes from `tests/sloplibc/gen/gen-strtod-cases.py`, which calculates with
+  exact fractions and needs no C library. Run it again by hand after a change of the generator.
 
 ## Before a release
 

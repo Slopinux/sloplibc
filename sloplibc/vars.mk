@@ -31,14 +31,20 @@ LIBC_TEST_SRCS  := tests/sloplibc/libc-test.c tests/sloplibc/libc-test-config.c 
                    tests/sloplibc/libc-test-float.c tests/sloplibc/libc-test-fs.c \
                    tests/sloplibc/libc-test-inet.c tests/sloplibc/libc-test-math.c \
                    tests/sloplibc/libc-test-mtrans.c \
+                   tests/sloplibc/libc-test-number.c \
+                   tests/sloplibc/libc-test-input.c \
+                   tests/sloplibc/libc-test-sort.c \
+                   tests/sloplibc/libc-test-rest.c \
                    tests/sloplibc/libc-test-printf.c tests/sloplibc/libc-test-process.c \
                    tests/sloplibc/libc-test-thread.c \
                    tests/sloplibc/libc-test-fork.c \
+                   tests/sloplibc/libc-test-jump.c \
                    tests/sloplibc/libc-test-keys.c \
                    tests/sloplibc/libc-test-pthread.c \
                    tests/sloplibc/libc-test-signal.c tests/sloplibc/libc-test-socket.c \
                    tests/sloplibc/libc-test-slopio.c \
                    tests/sloplibc/libc-test-mman.c \
+                   tests/sloplibc/libc-test-system.c \
                    tests/sloplibc/libc-test-stdio.c tests/sloplibc/libc-test-string.c \
                    tests/sloplibc/libc-test-time.c tests/sloplibc/libc-test-userdb.c \
                    tests/sloplibc/libc-test-identity.c \

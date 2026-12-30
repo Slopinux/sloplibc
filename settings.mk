@@ -32,3 +32,11 @@ $(LIBC_TEST_PACKAGE): $(LIBC_TEST_OBJS) $(RECIPE_TREE)/lib/start.o $(RECIPE_TREE
 CHECK_TARGETS += package-test
 package-test: $(LIBC_TEST_PACKAGE)
 	@BUILD="$(BUILD)" LIBC_TEST_SUITES="slopcc=$<" scripts/tests/libc-test.sh
+
+# The public headers, with GCC, Clang and the slopcc that makes the package.
+HEADER_TEST_SLOPCC := $(BUILD)/slopcc-packages/packages/slopcc-bootstrap/payload/bin/slopcc
+.PHONY: header-test
+CHECK_TARGETS += header-test
+header-test: $(LIBDIR)/start.o $(LIBDIR)/libsloplibc.a $(RECIPE_TREE)/lib/libsloplibc.a
+	@BUILD="$(BUILD)" CC="$(CC)" CFLAGS="$(CFLAGS)" \
+	    $(PYTHON) tests/sloplibc/header_test.py $(HEADER_TEST_SLOPCC)

@@ -38,9 +38,48 @@ int __cxa_thread_atexit_impl(void (*run)(void *), void *arg, void *dso);
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
 
-void exit(int status) __attribute__((noreturn));
-void abort(void) __attribute__((noreturn));
+void exit(int status) __attribute__((__noreturn__));
+void abort(void) __attribute__((__noreturn__));
 int atexit(void (*func)(void));
+
+/* Runs a command with /bin/slopsh and waits for it. The result is a status for the macros of
+ * sys/wait.h, where 127 is "no shell", or -1 with errno set. For NULL: is there a shell?
+ * Never build the command from input that somebody else controls. */
+int system(const char *command);
+
+/*
+ * Numbers from text (C17 7.22.1). White space before the number is skipped. *end, unless
+ * end is NULL, points behind the number, or at text if there is none (the result is then
+ * 0). A number that does not fit gives the nearest value of the type, or an infinity, and
+ * errno ERANGE. A floating-point number is rounded correctly, and one that is smaller
+ * than every normal number and not exact also sets ERANGE. errno is not cleared: set it to
+ * 0 before the call. atoi, atol, atoll and atof cannot report an error. strtold does
+ * not exist.
+ */
+int atoi(const char *text);
+long atol(const char *text);
+long long atoll(const char *text);
+double atof(const char *text);
+long strtol(const char *text, char **end, int base);
+unsigned long strtoul(const char *text, char **end, int base);
+long long strtoll(const char *text, char **end, int base);
+unsigned long long strtoull(const char *text, char **end, int base);
+double strtod(const char *text, char **end);
+float strtof(const char *text, char **end);
+
+/* The time grows with n log2 n for every input, and no extra memory is used. Equal
+ * elements can change their order. */
+void qsort(void *base, size_t count, size_t size, int (*compare)(const void *, const void *));
+/* An element of a sorted array that compares equal to key, or NULL. */
+void *bsearch(const void *key, const void *base, size_t count, size_t size,
+              int (*compare)(const void *, const void *));
+
+/* Never for passwords, keys or anything else that nobody may guess: the same seed gives the
+ * same numbers, and they can be computed from a few of them. Use getrandom (sys/random.h)
+ * for secrets. */
+#define RAND_MAX 2147483647
+int rand(void);
+void srand(unsigned int seed);
 
 /* Integer arithmetic (C17 7.22.6). */
 typedef struct {
