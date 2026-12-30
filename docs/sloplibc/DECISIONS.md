@@ -1396,3 +1396,15 @@ D-162 adds stream synchronization and child handling at process copy.
     `%d` is a silent 1 there. A number that is too large for `float` or `double` is refused too.
   - `%s` and `%[` without a width stay possible, because C has them. The header warns.
 - **Alternatives:** the low bits as in glibc would let a few existing programs continue with a wrong number.
+
+## sloplibc-005 — `qsort` is a heapsort, `rand` is SplitMix64
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **`qsort`:** a heapsort that goes down to a leaf first. It needs no memory, no recursion and never more
+  than about 1.5 n log2 n comparisons. Equal elements can change their order, as C allows.
+  - A quicksort takes n² steps for input that is made for it, unless a second algorithm takes over. A merge
+    sort needs memory, and then sorting can fail. Both are more code.
+  - The price: a million random `int` take 0.34 s on the build host, 0.12 s with glibc 2.44.
+- **`rand`:** the published generator SplitMix64, 31 bits, `RAND_MAX` 2147483647. Its state changes with one
+  atomic addition, so it needs no lock and no care at `fork`. The numbers for a seed do not change between
+  versions without a new decision. It is not for secrets: `getrandom` is, and the header says so.

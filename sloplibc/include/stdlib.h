@@ -62,6 +62,20 @@ unsigned long long strtoull(const char *text, char **end, int base);
 double strtod(const char *text, char **end);
 float strtof(const char *text, char **end);
 
+/* The time grows with n log2 n for every input, and no extra memory is used. Equal
+ * elements can change their order. */
+void qsort(void *base, size_t count, size_t size, int (*compare)(const void *, const void *));
+/* An element of a sorted array that compares equal to key, or NULL. */
+void *bsearch(const void *key, const void *base, size_t count, size_t size,
+              int (*compare)(const void *, const void *));
+
+/* Never for passwords, keys or anything else that nobody may guess: the same seed gives the
+ * same numbers, and they can be computed from a few of them. Use getrandom (sys/random.h)
+ * for secrets. */
+#define RAND_MAX 2147483647
+int rand(void);
+void srand(unsigned int seed);
+
 /* Integer arithmetic (C17 7.22.6). */
 typedef struct {
     int quot;

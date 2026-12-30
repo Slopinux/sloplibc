@@ -842,6 +842,7 @@ int main(int argc, char **argv, char **envp)
     test_mtrans();
     test_numbers();
     test_input();
+    test_sorting();
     test_time();
     test_printf();
     test_float();

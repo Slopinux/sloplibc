@@ -4,6 +4,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/arch/x86_64/thread-start.o \
                         $(OBJ)/sloplibc/arch/x86_64/sigreturn.o \
                         $(OBJ)/sloplibc/src/abort.o \
+                        $(OBJ)/sloplibc/src/bsearch.o \
                         $(OBJ)/sloplibc/src/at.o \
                         $(OBJ)/sloplibc/src/calendar.o \
                         $(OBJ)/sloplibc/src/config.o \
@@ -45,6 +46,8 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/netif.o \
                         $(OBJ)/sloplibc/src/netutil.o \
                         $(OBJ)/sloplibc/src/prctl.o \
+                        $(OBJ)/sloplibc/src/qsort.o \
+                        $(OBJ)/sloplibc/src/rand.o \
                         $(OBJ)/sloplibc/src/printf.o \
                         $(OBJ)/sloplibc/src/printf-float.o \
                         $(OBJ)/sloplibc/src/process.o \

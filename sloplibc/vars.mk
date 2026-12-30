@@ -33,6 +33,7 @@ LIBC_TEST_SRCS  := tests/sloplibc/libc-test.c tests/sloplibc/libc-test-config.c 
                    tests/sloplibc/libc-test-mtrans.c \
                    tests/sloplibc/libc-test-number.c \
                    tests/sloplibc/libc-test-input.c \
+                   tests/sloplibc/libc-test-sort.c \
                    tests/sloplibc/libc-test-printf.c tests/sloplibc/libc-test-process.c \
                    tests/sloplibc/libc-test-thread.c \
                    tests/sloplibc/libc-test-fork.c \

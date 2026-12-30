@@ -172,6 +172,8 @@ Target list in `../ROADMAP.md` Stage 2.
 | `fseek` `fseeko` `ftell` `ftello` `rewind` `fgetpos` `fsetpos` | implemented (sloplibc-004) | `libc-test-input.c`: every origin, changes between reading and writing, appending streams, pipes (`ESPIPE`), `EINVAL` and `EOVERFLOW`; `compare-host`: 40,000 files with 30 random operations each behave as with glibc 2.44 |
 | `setvbuf` `setbuf` `fdopen` `remove` `perror` | implemented (sloplibc-004) | `libc-test-input.c` |
 | `scanf` `fscanf` `sscanf` `vscanf` `vfscanf` `vsscanf` | implemented without `L`, wide characters and `m`, which fail with EINVAL (sloplibc-004) | `libc-test-input.c`: every conversion and length, what ends a scan, 23 refused formats that read nothing, read errors; `compare-host`: 1 million random texts and formats, every difference explained; mutation-checked |
+| `qsort` `bsearch` | implemented (heapsort, sloplibc-005) | `libc-test-sort.c`: nine patterns with every length to 129 and with 20,000 elements, counted comparisons, McIlroy's adversary for quicksort, elements of 1 to 101 bytes, a comparison function without an order; mutation-checked |
+| `rand` `srand` | implemented, not for secrets (sloplibc-005) | `libc-test-sort.c`: numbers calculated in Python, repeatable, evenly spread |
 
 ## What does not exist
 
