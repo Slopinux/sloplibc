@@ -38,8 +38,8 @@ int __cxa_thread_atexit_impl(void (*run)(void *), void *arg, void *dso);
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
 
-void exit(int status) __attribute__((noreturn));
-void abort(void) __attribute__((noreturn));
+void exit(int status) __attribute__((__noreturn__));
+void abort(void) __attribute__((__noreturn__));
 int atexit(void (*func)(void));
 
 /* Integer arithmetic (C17 7.22.6). */

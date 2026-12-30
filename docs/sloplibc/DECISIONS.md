@@ -1335,3 +1335,22 @@ D-162 adds stream synchronization and child handling at process copy.
 - **Limits:** the script does not run in SPAM's sandbox in CI. An agent does that in QEMU for every
   release. The recipe takes any version of `slopcc-bootstrap`: another one can give other bytes. If
   `slopcc-bootstrap` is dropped (D-266, item 7), the recipe needs another compiler.
+
+## sloplibc-002 — The library has what ordinary C programs need, not only what Slopinux needs
+
+- **Date:** 2026-12-30 · **Status:** proposed for review. It replaces the rule of D-015 and D-016 that a
+  function comes with the first component that needs it.
+- **Problem:** `slopcc` can be installed, so users compile their own programs. Most small programs from a
+  C book did not compile: `<limits.h>`, `fgets`, `atoi`, `qsort` and others were missing (issue #9).
+- **Choice:**
+  1. The headers and functions of issue #9, and the close relatives that the same page of the standard
+     describes (`strtoul` with `strtol`), written from C17 and POSIX.1-2017.
+  2. A header declares only what exists. `make header-test` links every declared function.
+     [STATUS.md](STATUS.md#what-does-not-exist) lists what does not exist.
+  3. New functions are in object files of their own, by topic. A program gets only the objects that it
+     uses, so the programs of Slopinux do not grow. New code does not go into `string.c`, `stdio.c` or
+     another file that every program links, unless it must.
+  4. Public headers write attributes as `__name__`. `<stdnoreturn.h>` makes `noreturn` a macro, and
+     Clang, GCC and `slopcc` refuse what it makes of `__attribute__((noreturn))`.
+- **Alternatives:** only the six headers that C17 asks of a freestanding compiler would leave a user
+  without a way to read a number or a line.

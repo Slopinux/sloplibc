@@ -122,6 +122,6 @@ unsigned int sleep(unsigned int seconds);
 pid_t getpid(void);
 
 /* Terminate the process immediately, without flushing stdio. Never returns. */
-void _exit(int status) __attribute__((noreturn));
+void _exit(int status) __attribute__((__noreturn__));
 
 #endif

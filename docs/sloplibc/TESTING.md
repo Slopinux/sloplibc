@@ -243,6 +243,12 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
   of it on the host.
   The SDK runs the recipe (D-280 in Slopinux/slopinux). `run-recipe-test` there checks that it refuses
   a recipe that makes something else, and `make check` here makes the package a second time and compares.
+- `make header-test` (part of `make check`; `tests/sloplibc/header_test.py`, sloplibc-002) — compiles each
+  public header alone, twice, and after `stdnoreturn.h`, `stdalign.h`, `stdbool.h` and `iso646.h`, whose macros
+  are ordinary words, and all headers together in two orders. It does so with GCC and Clang (`-Wall -Wextra
+  -Wpedantic -Werror`) and with the pinned `slopcc`; without Clang it prints a SKIP line. It compares the
+  values of `limits.h` and `float.h` and the types of `stddef.h` with GCC's own, and links every function that
+  a header declares. A header that declares something that does not exist fails here.
 
 ## Before a release
 

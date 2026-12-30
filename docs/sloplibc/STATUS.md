@@ -164,3 +164,12 @@ Target list in `../ROADMAP.md` Stage 2.
 | `localtime` `localtime_r` `tzset` `tzname` `timezone` `daylight` | implemented (D-016) | `libc-test-time.c`: 24 zones (POSIX strings, TZif v1–v3 files), 1,168 generated cases, RFC 8536 cases, rule periods (overlapping ends, southern and cross-year periods, order-swapping rules), invalid TZ, TZ changes, `/etc/localtime` (host), `..` refusal, 19 corrupted files, limit files, 4,200 fuzzed files |
 | `mktime` | implemented (D-016) | `libc-test-time.c`: 1,456 generated cases (every tm_isdst hint, around transitions, normalisation) and hand-tested repeated/skipped hours |
 | `strftime` | implemented (C locale) | `libc-test-time.c`: 261 generated cases over all conversions and modifiers, ISO weeks around new year, short buffers, out-of-range fields |
+| `limits.h` `float.h` `stdbool.h` `stdalign.h` `stdnoreturn.h` `iso646.h`; `wchar_t` and `max_align_t` in `stddef.h` | implemented (sloplibc-002); C17 asks for the six headers also of a freestanding compiler | `header-test`: every value against GCC's, with GCC, Clang and `slopcc` |
+
+## What does not exist
+
+A program that needs one of these does not compile or link. Nothing here is declared in a header.
+
+| Header | Missing |
+|---|---|
+| no such header | `assert.h`, `complex.h`, `fenv.h`, `getopt.h`, `inttypes.h`, `locale.h`, `setjmp.h`, `stdatomic.h`, `strings.h`, `sys/time.h`, `tgmath.h`, `threads.h`, `uchar.h`, `wchar.h`, `wctype.h` |

@@ -33,7 +33,7 @@ pthread_t pthread_self(void);
 int pthread_equal(pthread_t a, pthread_t b);
 int pthread_join(pthread_t thread, void **result);
 int pthread_detach(pthread_t thread);
-void pthread_exit(void *result) __attribute__((noreturn));
+void pthread_exit(void *result) __attribute__((__noreturn__));
 
 /* Keys are process-wide; each thread starts with NULL for every key. */
 typedef unsigned int pthread_key_t;
