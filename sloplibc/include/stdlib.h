@@ -42,6 +42,11 @@ void exit(int status) __attribute__((__noreturn__));
 void abort(void) __attribute__((__noreturn__));
 int atexit(void (*func)(void));
 
+/* Runs a command with /bin/slopsh and waits for it. The result is a status for the macros of
+ * sys/wait.h, where 127 is "no shell", or -1 with errno set. For NULL: is there a shell?
+ * Never build the command from input that somebody else controls. */
+int system(const char *command);
+
 /*
  * Numbers from text (C17 7.22.1). White space before the number is skipped. *end, unless
  * end is NULL, points behind the number, or at text if there is none (the result is then

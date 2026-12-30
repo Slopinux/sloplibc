@@ -22,5 +22,6 @@ typedef unsigned long nlink_t;
 typedef long clock_t;
 typedef int clockid_t;
 typedef long suseconds_t;
+typedef unsigned int useconds_t;
 
 #endif

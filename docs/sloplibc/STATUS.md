@@ -177,6 +177,9 @@ Target list in `../ROADMAP.md` Stage 2.
 | `strncat` `strspn` `strcspn` `strpbrk` `strnlen` `strndup`; `strcasecmp` `strncasecmp` `ffs` `bzero` (`strings.h`) | implemented (ASCII, D-014) | `libc-test-string.c`; `compare-host`: 1 million random calls as with glibc 2.44 |
 | `asctime` `asctime_r` `ctime` `ctime_r` | implemented; `EOVERFLOW` for a year that needs more than four characters, one array per thread | `libc-test-time.c`; `compare-host`: 1 million random times as with glibc 2.44 |
 | `clock_settime`; `gettimeofday` `utimes` (`sys/time.h`) | implemented | `libc-test-time.c`: EINVAL for a wrong clock or wrong nanoseconds, EPERM for an ordinary user, and in QEMU root sets the clock and sets it back; on the host root is never asked to |
+| `setjmp` `longjmp` `sigsetjmp` `siglongjmp` | implemented in assembly (sloplibc-006) | `libc-test-jump.c`: the value, variables in registers and on the stack, leaving a signal handler 100 times, the mask in both directions, threads; compiled by GCC and by `slopcc` at `-O0` and `-O1`; every restored register mutation-checked |
+| `signal` `alarm` `pause` `getitimer` `setitimer` `usleep` `wait` `dup` `execv` `getppid` | implemented | `libc-test-system.c`, host and QEMU |
+| `system` | implemented with `/bin/slopsh` (sloplibc-006) | `libc-test-system.c`: with the test program as the shell: status, a missing shell, signals of the caller and of the command, several threads; tried once by hand in QEMU with the real `slopsh` (2026-12-30) |
 
 ## What does not exist
 
@@ -184,9 +187,11 @@ A program that needs one of these does not compile or link. Nothing here is decl
 
 | Header | Missing |
 |---|---|
-| no such header | `assert.h`, `complex.h`, `fenv.h`, `getopt.h`, `locale.h`, `setjmp.h`, `stdatomic.h`, `tgmath.h`, `threads.h`, `uchar.h`, `wchar.h`, `wctype.h` |
+| no such header | `assert.h`, `complex.h`, `fenv.h`, `getopt.h`, `locale.h`, `stdatomic.h`, `tgmath.h`, `threads.h`, `uchar.h`, `wchar.h`, `wctype.h` |
 | `inttypes.h` | `wcstoimax`, `wcstoumax` |
 | `stdlib.h` | `strtold`, `aligned_alloc`, `quick_exit`, `at_quick_exit`, `_Exit`, the multibyte functions (`mblen`, `mbtowc`, `mbstowcs`, ...), `mkstemp`, `putenv`, `random` |
 | `stdio.h` | `freopen`, `popen`, `pclose`, `tmpfile`, `tmpnam`, `dprintf`, `asprintf`, `open_memstream`, `fmemopen`, `flockfile` and the `_unlocked` functions; `long double` and wide characters in formats, `%n` in `printf`, `%m...` in `scanf` |
 | `string.h`, `strings.h` | `strcoll`, `strxfrm`, `stpcpy`, `strsep`, `strlcpy`, `memrchr`, `memmem`, `strsignal`, `strerror_r`, `index`, `rindex`, `bcopy` |
 | `time.h`, `sys/time.h` | `timespec_get`, `clock_getres`, `clock_nanosleep`, `strptime`, the `timer_` functions; `select`, `settimeofday`, `struct timezone`, `timeradd` and the like |
+| `unistd.h`, `sys/wait.h` | `execl`, `execlp`, `execle`, `fexecve`, `dup3`, `truncate`, `lchown`, `nice`, `ttyname`, `getlogin`, `gethostname`, `sysconf`, `pathconf`, `getsid`, `getpgid`, `waitid` |
+| `signal.h` | `sigsuspend`, `sigwait`, `sigtimedwait`, `sigqueue`, `pthread_sigmask`, `pthread_kill`, `psignal`, the names of real-time signals |

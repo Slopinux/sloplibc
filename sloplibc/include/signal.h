@@ -55,6 +55,7 @@ typedef struct {
 
 #define SIG_DFL ((void (*)(int))0)
 #define SIG_IGN ((void (*)(int))1)
+#define SIG_ERR ((void (*)(int))-1)
 
 int sigemptyset(sigset_t *set);
 int sigfillset(sigset_t *set);
@@ -104,6 +105,9 @@ struct sigaction {
 };
 
 int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact);
+/* sigaction with SA_RESTART: the handler stays, and an interrupted read or write goes on.
+ * Returns the old handler, or SIG_ERR with errno set. */
+void (*signal(int sig, void (*handler)(int)))(int);
 int sigaltstack(const stack_t *stack, stack_t *old);
 int raise(int sig);
 

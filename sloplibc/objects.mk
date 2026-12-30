@@ -3,7 +3,9 @@
 SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/arch/x86_64/thread-start.o \
                         $(OBJ)/sloplibc/arch/x86_64/sigreturn.o \
+                        $(OBJ)/sloplibc/arch/x86_64/setjmp.o \
                         $(OBJ)/sloplibc/src/abort.o \
+                        $(OBJ)/sloplibc/src/alarm.o \
                         $(OBJ)/sloplibc/src/asctime.o \
                         $(OBJ)/sloplibc/src/bsearch.o \
                         $(OBJ)/sloplibc/src/at.o \
@@ -22,6 +24,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/fopen.o \
                         $(OBJ)/sloplibc/src/fs.o \
                         $(OBJ)/sloplibc/src/getline.o \
+                        $(OBJ)/sloplibc/src/handler.o \
                         $(OBJ)/sloplibc/src/identity.o \
                         $(OBJ)/sloplibc/src/inet.o \
                         $(OBJ)/sloplibc/src/intmath.o \
@@ -52,6 +55,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/printf.o \
                         $(OBJ)/sloplibc/src/printf-float.o \
                         $(OBJ)/sloplibc/src/process.o \
+                        $(OBJ)/sloplibc/src/process-more.o \
                         $(OBJ)/sloplibc/src/paths.o \
                         $(OBJ)/sloplibc/src/netdb.o \
                         $(OBJ)/sloplibc/src/pthread.o \
@@ -83,12 +87,14 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/strtod.o \
                         $(OBJ)/sloplibc/src/strtol.o \
                         $(OBJ)/sloplibc/src/sync.o \
+                        $(OBJ)/sloplibc/src/system.o \
                         $(OBJ)/sloplibc/src/tcpconnect.o \
                         $(OBJ)/sloplibc/src/thread.o \
                         $(OBJ)/sloplibc/src/thread-keys.o \
                         $(OBJ)/sloplibc/src/time.o \
                         $(OBJ)/sloplibc/src/timeval.o \
                         $(OBJ)/sloplibc/src/tz.o \
+                        $(OBJ)/sloplibc/src/usleep.o \
                         $(OBJ)/sloplibc/src/unistd.o \
                         $(OBJ)/sloplibc/src/userdb.o \
                         $(OBJ)/sloplibc/src/userdb-storage.o

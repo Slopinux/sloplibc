@@ -38,8 +38,13 @@
 #define SLOP_SYS_pwritev    296L
 #define SLOP_SYS_access     21L
 #define SLOP_SYS_sched_yield 24L
+#define SLOP_SYS_dup        32L
 #define SLOP_SYS_dup2       33L
+#define SLOP_SYS_pause      34L
 #define SLOP_SYS_nanosleep  35L
+#define SLOP_SYS_getitimer  36L
+#define SLOP_SYS_alarm      37L
+#define SLOP_SYS_setitimer  38L
 #define SLOP_SYS_getpid     39L
 #define SLOP_SYS_socket     41L
 #define SLOP_SYS_connect    42L
@@ -100,6 +105,7 @@
 #define SLOP_SYS_getresuid  118L
 #define SLOP_SYS_setresgid  119L
 #define SLOP_SYS_getresgid  120L
+#define SLOP_SYS_getppid    110L
 #define SLOP_SYS_getpgrp    111L
 #define SLOP_SYS_capget     125L
 #define SLOP_SYS_capset     126L

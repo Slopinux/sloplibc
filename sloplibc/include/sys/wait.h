@@ -24,6 +24,9 @@
  */
 pid_t waitpid(pid_t pid, int *status, int options);
 
+/* waitpid for any child. */
+pid_t wait(int *status);
+
 /* wait4(2) with the kernel rusage structure; Slopinux passes NULL for rusage today. */
 pid_t wait4(pid_t pid, int *status, int options, void *rusage);
 

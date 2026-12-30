@@ -1408,3 +1408,21 @@ D-162 adds stream synchronization and child handling at process copy.
 - **`rand`:** the published generator SplitMix64, 31 bits, `RAND_MAX` 2147483647. Its state changes with one
   atomic addition, so it needs no lock and no care at `fork`. The numbers for a seed do not change between
   versions without a new decision. It is not for secrets: `getrandom` is, and the header says so.
+
+## sloplibc-006 — `system` starts `/bin/slopsh`, and `longjmp` restores what the ABI asks for
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **`system`:** runs `/bin/slopsh -c -- COMMAND` with a full path. No environment variable chooses the shell.
+  D-166 stays: `execvp` never starts a shell, only a program that calls `system` does.
+  - As POSIX asks, the caller ignores SIGINT and SIGQUIT and blocks SIGCHLD while the command runs. Threads can
+    do this at the same time: the first one saves the two actions and the last one restores them.
+  - This count is under the lock of the environment, because `fork` takes that lock already.
+  - A program with more rights than its user must not call it: the command sees `PATH` and the rest of the
+    environment.
+- **`setjmp`:** saves the six registers that a call keeps, the stack pointer and the return address, not the
+  signal mask, as on other Linux systems. `sigsetjmp` saves the mask if it is asked to.
+  - GCC and Clang get the attribute `returns_twice`. `slopcc` does not know it, and does not need it: it gives
+    each variable one place for the whole function.
+  - No shadow stack is unwound. The kernel gives one only to a process that asks, and the startup
+    code does not. If it ever does, `longjmp` must change first.
+- **`signal`** keeps the handler installed and restarts system calls (`SA_RESTART`), as on other Linux systems.
