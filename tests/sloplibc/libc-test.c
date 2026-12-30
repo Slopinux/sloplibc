@@ -841,6 +841,7 @@ int main(int argc, char **argv, char **envp)
     test_math();
     test_mtrans();
     test_numbers();
+    test_input();
     test_time();
     test_printf();
     test_float();

@@ -160,6 +160,7 @@ D-162 adds stream synchronization and child handling at process copy.
 - **Consequences:** not thread-safe. `getchar` on a terminal sees whole lines (kernel
   canonical mode), as everywhere. No `fseek`/`ftell`, `setvbuf`, `fgets`, `ungetc`, `fileno`
   or `perror` yet: each arrives with the first component that needs it.
+  Update (2026-12-30, sloplibc-004): they exist now.
   Update (2026-12-22, D-198): `fileno` now exposes the descriptor of a live
   stream for `xxd`'s identity check. The stream retains ownership.
 
@@ -1374,3 +1375,24 @@ D-162 adds stream synchronization and child handling at process copy.
   5. `atoi` keeps the low 32 bits of a number that does not fit, where the standard says nothing.
 - **Not there:** `strtold`. It needs an integer about fifteen times as large, and `printf` has no `L`
   either (D-015). The text in `nan(text)` is accepted and ignored.
+
+## sloplibc-004 — Input in stdio, and what `scanf` accepts
+
+- **Date:** 2026-12-30 · **Status:** proposed for review; extends D-015 and D-162.
+- **Streams:** the new functions use the buffer, the locks and the sticky indicators that were there.
+  - `ungetc` puts the byte back into the buffer. Functions that only look at the next byte leave one byte of
+    the buffer free, so `ungetc` also works after `scanf` stopped at the first byte of a new block.
+  - `fseek` gives up what was read ahead. `ftell` writes pending output first, so it is also right for a
+    stream that appends.
+  - `setvbuf` refuses (`EINVAL`) when it would lose data. The size counts only together with an array.
+  - After a read error `fgets` and `getline` report the error and not the part of a line that they have.
+  - `fopen` is in a file of its own now, so a program that only prints does not get it.
+- **`scanf`:** `d i o u x X p n c s [ %`, `a e f g`, every length for integers, `l` for `double`, `*` and a
+  width.
+  - `L`, wide characters, `%ms` and `N$` fail with EINVAL before anything is read, as in `printf`. A width
+    of 0 and a backwards range such as `[z-a]` do too.
+  - **A number that does not fit is not stored.** The call ends as if the text did not match, with errno
+    ERANGE. C17 leaves this case undefined. Other libraries store the low bits, so `4294967297` for
+    `%d` is a silent 1 there. A number that is too large for `float` or `double` is refused too.
+  - `%s` and `%[` without a width stay possible, because C has them. The header warns.
+- **Alternatives:** the low bits as in glibc would let a few existing programs continue with a wrong number.

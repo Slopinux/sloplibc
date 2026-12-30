@@ -3,12 +3,13 @@
 # that differ (sloplibc-002). It is not part of `make check`: the result depends on the other
 # library, and docs/sloplibc/TESTING.md lists the differences that are right.
 #
-# usage: compare-host.sh OURS THEIRS OUTPUT COUNT SEED TOPIC...
+# usage (absolute paths): compare-host.sh OURS THEIRS OUTPUT COUNT SEED TOPIC...
 set -eu
 
 ours=$1 theirs=$2 out=$3 count=$4 seed=$5
 shift 5
 mkdir -p "$out"
+cd "$out"
 status=0
 for topic in "$@"; do
     "$ours" "$topic" "$seed" "$count" >"$out/$topic.ours" || status=1

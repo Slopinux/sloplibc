@@ -15,7 +15,11 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/errno.o \
                         $(OBJ)/sloplibc/src/exit.o \
                         $(OBJ)/sloplibc/src/fcntl.o \
+                        $(OBJ)/sloplibc/src/fdopen.o \
+                        $(OBJ)/sloplibc/src/fgets.o \
+                        $(OBJ)/sloplibc/src/fopen.o \
                         $(OBJ)/sloplibc/src/fs.o \
+                        $(OBJ)/sloplibc/src/getline.o \
                         $(OBJ)/sloplibc/src/identity.o \
                         $(OBJ)/sloplibc/src/inet.o \
                         $(OBJ)/sloplibc/src/intmath.o \
@@ -48,14 +52,20 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/netdb.o \
                         $(OBJ)/sloplibc/src/pthread.o \
                         $(OBJ)/sloplibc/src/pthread-attr.o \
+                        $(OBJ)/sloplibc/src/perror.o \
                         $(OBJ)/sloplibc/src/random.o \
+                        $(OBJ)/sloplibc/src/remove.o \
                         $(OBJ)/sloplibc/src/resolv.o \
                         $(OBJ)/sloplibc/src/resource.o \
+                        $(OBJ)/sloplibc/src/scanf.o \
+                        $(OBJ)/sloplibc/src/setvbuf.o \
                         $(OBJ)/sloplibc/src/signal.o \
                         $(OBJ)/sloplibc/src/slopio.o \
                         $(OBJ)/sloplibc/src/socket.o \
                         $(OBJ)/sloplibc/src/startup.o \
                         $(OBJ)/sloplibc/src/static-tls.o \
+                        $(OBJ)/sloplibc/src/stdio-read.o \
+                        $(OBJ)/sloplibc/src/stdio-seek.o \
                         $(OBJ)/sloplibc/src/stat.o \
                         $(OBJ)/sloplibc/src/statfs.o \
                         $(OBJ)/sloplibc/src/stdio.o \

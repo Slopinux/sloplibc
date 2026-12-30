@@ -357,7 +357,7 @@ resolv-host-test: $(RESOLV_TEST_AUDIT)
 # make compare-host COMPARE_COUNT=1000000 COMPARE_SEED=7
 COMPARE_COUNT  ?= 100000
 COMPARE_SEED   ?= 1
-COMPARE_TOPICS ?= numbers
+COMPARE_TOPICS ?= numbers scanf streams
 COMPARE_HOST   := $(BIN)/compare-host
 $(COMPARE_HOST): $(OBJ)/tests/sloplibc/compare-host.o $(SLOPLIBC_START) $(SLOPLIBC_LIB)
 	@mkdir -p $(dir $@)

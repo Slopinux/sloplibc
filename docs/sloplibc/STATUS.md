@@ -168,6 +168,10 @@ Target list in `../ROADMAP.md` Stage 2.
 | `strtol` `strtoul` `strtoll` `strtoull` `strtoimax` `strtoumax` `atoi` `atol` `atoll`; `imaxabs` `imaxdiv` | implemented (sloplibc-003) | `libc-test-number.c`: the limits of each type, every kind of prefix and base, where the number ends, ERANGE and EINVAL; `compare-host` |
 | `strtod` `strtof` `atof` | implemented: rounded correctly for any number of digits, hexadecimal, `inf` and `nan` (sloplibc-003) | `libc-test-number.c`: 1,626 generated numbers with the exact result as `double` and `float` and the expected `errno` (halves between two numbers with up to 767 digits, the smallest and the largest numbers), 45 texts for where the number ends, a million digits; `compare-host`: 1.5 million texts give the bits, the end and the `errno` of glibc 2.44; mutation-checked |
 | `inttypes.h`; the least and fast types of `stdint.h` | implemented | `libc-test-number.c`, `header-test` |
+| `fgets` `getline` `getdelim` `ungetc` | implemented (sloplibc-004) | `libc-test-input.c`: size limits, NUL bytes, last lines without a newline, read errors, lines that just fill the memory, `ungetc` of several bytes, at the start and the end of a file, unbuffered, and after `scanf` looked at a new block; `compare-host` |
+| `fseek` `fseeko` `ftell` `ftello` `rewind` `fgetpos` `fsetpos` | implemented (sloplibc-004) | `libc-test-input.c`: every origin, changes between reading and writing, appending streams, pipes (`ESPIPE`), `EINVAL` and `EOVERFLOW`; `compare-host`: 40,000 files with 30 random operations each behave as with glibc 2.44 |
+| `setvbuf` `setbuf` `fdopen` `remove` `perror` | implemented (sloplibc-004) | `libc-test-input.c` |
+| `scanf` `fscanf` `sscanf` `vscanf` `vfscanf` `vsscanf` | implemented without `L`, wide characters and `m`, which fail with EINVAL (sloplibc-004) | `libc-test-input.c`: every conversion and length, what ends a scan, 23 refused formats that read nothing, read errors; `compare-host`: 1 million random texts and formats, every difference explained; mutation-checked |
 
 ## What does not exist
 
@@ -178,3 +182,4 @@ A program that needs one of these does not compile or link. Nothing here is decl
 | no such header | `assert.h`, `complex.h`, `fenv.h`, `getopt.h`, `locale.h`, `setjmp.h`, `stdatomic.h`, `strings.h`, `sys/time.h`, `tgmath.h`, `threads.h`, `uchar.h`, `wchar.h`, `wctype.h` |
 | `inttypes.h` | `wcstoimax`, `wcstoumax` |
 | `stdlib.h` | `strtold`, `aligned_alloc`, `quick_exit`, `at_quick_exit`, `_Exit`, the multibyte functions (`mblen`, `mbtowc`, `mbstowcs`, ...), `mkstemp`, `putenv`, `random` |
+| `stdio.h` | `freopen`, `popen`, `pclose`, `tmpfile`, `tmpnam`, `dprintf`, `asprintf`, `open_memstream`, `fmemopen`, `flockfile` and the `_unlocked` functions; `long double` and wide characters in formats, `%n` in `printf`, `%m...` in `scanf` |

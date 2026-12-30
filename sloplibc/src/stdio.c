@@ -1,5 +1,5 @@
 /*
- * Streams: buffering, fopen/fclose/fflush, fread/fwrite and the character functions
+ * Streams: buffering, fclose/fflush, fread/fwrite and the character functions
  * (C17 7.21, POSIX). Design and limits in D-015.
  */
 
@@ -20,11 +20,12 @@ static unsigned char stdout_buf[BUFSIZ];
 
 /* The list starts with the three standard streams; fopen adds to the front. */
 static struct slop_file std_err = {2, SLOP_F_WRITE | SLOP_F_STATIC, SLOP_IDLE,
-                                   NULL, 0, 0, 0, NULL, {0}};
+                                   NULL, NULL, 0, 0, 0, NULL, {0}};
 static struct slop_file std_out = {1, SLOP_F_WRITE | SLOP_F_LINEBUF | SLOP_F_STATIC,
-                                   SLOP_IDLE, stdout_buf, BUFSIZ, 0, 0, &std_err, {0}};
+                                   SLOP_IDLE, stdout_buf, stdout_buf, BUFSIZ, 0, 0,
+                                   &std_err, {0}};
 static struct slop_file std_in = {0, SLOP_F_READ | SLOP_F_STATIC, SLOP_IDLE,
-                                  stdin_buf, BUFSIZ, 0, 0, &std_out, {0}};
+                                  stdin_buf, stdin_buf, BUFSIZ, 0, 0, &std_out, {0}};
 
 FILE *stdin = &std_in;
 FILE *stdout = &std_out;
@@ -95,7 +96,7 @@ static size_t write_all(int fd, const unsigned char *p, size_t n)
 }
 
 /* Writes the pending output. Pending bytes are dropped on error. */
-static int flush_output(FILE *f)
+int slop_stdio_flush_output(FILE *f)
 {
     size_t pending = f->pos;
 
@@ -142,7 +143,7 @@ static int prepare_write(FILE *f)
     return 0;
 }
 
-static int prepare_read(FILE *f)
+int slop_stdio_prepare_read(FILE *f)
 {
     if (!(f->flags & SLOP_F_READ)) {
         f->flags |= SLOP_F_ERR;
@@ -150,7 +151,7 @@ static int prepare_read(FILE *f)
         return -1;
     }
     if (f->state == SLOP_WRITING) {
-        if (flush_output(f) != 0)
+        if (slop_stdio_flush_output(f) != 0)
             return -1;
         f->len = 0;
     }
@@ -175,7 +176,7 @@ size_t slop_stdio_write(FILE *f, const void *data, size_t n)
         return done;
     }
 
-    if (n > f->cap - f->pos && flush_output(f) != 0)
+    if (n > f->cap - f->pos && slop_stdio_flush_output(f) != 0)
         return 0;
     if (n >= f->cap) {
         /* Larger than the buffer: write straight through. */
@@ -189,7 +190,7 @@ size_t slop_stdio_write(FILE *f, const void *data, size_t n)
     memcpy(f->buf + f->pos, p, n);
     f->pos += n;
     __atomic_store_n(&slop_exit_flush, flush_all_at_exit, __ATOMIC_RELEASE);
-    if ((f->flags & SLOP_F_LINEBUF) && has_newline(p, n) && flush_output(f) != 0)
+    if ((f->flags & SLOP_F_LINEBUF) && has_newline(p, n) && slop_stdio_flush_output(f) != 0)
         return 0;
     return n;
 }
@@ -201,19 +202,18 @@ static void flush_prompt(FILE *f)
     if (f == &std_in) {
         slop_stream_lock(&std_out);
         if (std_out.state == SLOP_WRITING && std_out.pos != 0)
-            (void)flush_output(&std_out);
+            (void)slop_stdio_flush_output(&std_out);
         slop_mutex_unlock(&std_out.lock);
     }
 }
 
-/* Reads once into the buffer. Returns the byte count, 0 at end of file, -1 on error. */
-static long refill(FILE *f)
+long slop_stdio_refill(FILE *f, size_t at, size_t room)
 {
     ssize_t r;
 
     flush_prompt(f);
     do {
-        r = read(f->fd, f->buf, f->cap);
+        r = read(f->fd, f->buf + at, room);
     } while (r < 0 && errno == EINTR);
 
     f->pos = 0;
@@ -226,7 +226,8 @@ static long refill(FILE *f)
         f->flags |= SLOP_F_EOF;
         return 0;
     }
-    f->len = (size_t)r;
+    f->pos = at;
+    f->len = at + (size_t)r;
     return r;
 }
 
@@ -235,7 +236,7 @@ static size_t read_bytes(FILE *f, unsigned char *p, size_t n)
 {
     size_t done = 0;
 
-    if (prepare_read(f) != 0)
+    if (slop_stdio_prepare_read(f) != 0)
         return 0;
 
     while (done < n) {
@@ -273,77 +274,14 @@ static size_t read_bytes(FILE *f, unsigned char *p, size_t n)
             done += (size_t)r;
             continue;
         }
-        if (refill(f) <= 0)
+        if (slop_stdio_refill(f, 0, f->cap) <= 0)
             break;
     }
     return done;
 }
 
-/* Parses an fopen mode string into open(2) flags; -1 if it is not valid. */
-static int parse_mode(const char *mode, int *oflags)
+void slop_stdio_start(FILE *f, int fd, int oflags)
 {
-    int plus = 0;
-    int binary = 0;
-    int excl = 0;
-    int flags;
-    const char *m;
-
-    switch (mode[0]) {
-    case 'r':
-        flags = O_RDONLY;
-        break;
-    case 'w':
-        flags = O_WRONLY | O_CREAT | O_TRUNC;
-        break;
-    case 'a':
-        flags = O_WRONLY | O_CREAT | O_APPEND;
-        break;
-    default:
-        return -1;
-    }
-
-    for (m = mode + 1; *m != '\0'; m++) {
-        if (*m == '+' && !plus)
-            plus = 1;
-        else if (*m == 'b' && !binary)
-            binary = 1;
-        else if (*m == 'x' && !excl && mode[0] == 'w')
-            excl = 1;
-        else
-            return -1;
-    }
-
-    if (plus)
-        flags = (flags & ~O_ACCMODE) | O_RDWR;
-    if (excl)
-        flags |= O_EXCL;
-    *oflags = flags | O_CLOEXEC;
-    return 0;
-}
-
-FILE *fopen(const char *path, const char *mode)
-{
-    struct slop_file *f;
-    int oflags;
-    int fd;
-
-    if (parse_mode(mode, &oflags) != 0) {
-        errno = EINVAL;
-        return NULL;
-    }
-
-    /* Allocate before opening so a failed allocation leaves nothing to undo. The
-     * buffer lives right after the structure. */
-    f = malloc(sizeof(struct slop_file) + BUFSIZ);
-    if (f == NULL)
-        return NULL;
-
-    fd = open(path, oflags, 0666);
-    if (fd < 0) {
-        free(f);
-        return NULL;
-    }
-
     f->fd = fd;
     f->flags = 0;
     if ((oflags & O_ACCMODE) != O_WRONLY)
@@ -351,7 +289,7 @@ FILE *fopen(const char *path, const char *mode)
     if ((oflags & O_ACCMODE) != O_RDONLY)
         f->flags |= SLOP_F_WRITE;
     f->state = SLOP_IDLE;
-    f->buf = (unsigned char *)(f + 1);
+    f->buf = f->own = (unsigned char *)(f + 1);
     f->cap = BUFSIZ;
     f->pos = 0;
     f->len = 0;
@@ -361,7 +299,6 @@ FILE *fopen(const char *path, const char *mode)
     open_streams = f;
     __atomic_store_n(&slop_exit_flush, flush_all_at_exit, __ATOMIC_RELEASE);
     slop_mutex_unlock(&slop_streams_mutex);
-    return f;
 }
 
 /* Each live stream owns one immutable descriptor until fclose. */
@@ -373,7 +310,7 @@ int fileno(FILE *stream)
 static int flush_locked(FILE *stream)
 {
     if (stream->state == SLOP_WRITING)
-        return flush_output(stream);
+        return slop_stdio_flush_output(stream);
     if (stream->state == SLOP_READING) {
         int saved = errno;
 
@@ -401,7 +338,7 @@ int fflush(FILE *stream)
     for (FILE *f = open_streams; f != NULL; f = f->next) {
         while (f->state == SLOP_WRITING) {
             if (slop_mutex_trylock(&f->lock)) {
-                if (f->state == SLOP_WRITING && flush_output(f) != 0)
+                if (f->state == SLOP_WRITING && slop_stdio_flush_output(f) != 0)
                     ret = EOF;
                 slop_mutex_unlock(&f->lock);
                 break;
