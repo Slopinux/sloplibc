@@ -45,7 +45,7 @@ static int userns_errno(int e)
  * each line into a "libc-test: SKIP:" line in its output, log and report. stdout is
  * compared byte for byte, so the binary itself does not print the line there.
  */
-static void note_skip(const char *reason)
+void note_skip(const char *reason)
 {
     static const char newline = '\n';
     int fd = open("libc-test-skips", O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);

@@ -6,6 +6,8 @@ void expect(int condition, const char *what);
 
 /* Non-zero when running as /init in QEMU (D-012): host-only checks are skipped. */
 extern int libc_test_is_init;
+/* Records a check that this computer does not allow; the script prints it. In libc-test-sandbox.c. */
+void note_skip(const char *reason);
 
 /* Non-zero in the host run under a low RLIMIT_AS (SLOP_TEST_MALLOC_LIMIT=1). */
 extern int libc_test_malloc_limited;

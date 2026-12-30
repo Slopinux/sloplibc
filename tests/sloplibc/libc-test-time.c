@@ -868,6 +868,13 @@ static void test_set_clock(void)
     struct timespec now = {0, 1000000000L};
 
     errno = 0;
+    if (clock_settime(12345, &now) == -1 && errno == EPERM && !libc_test_is_init) {
+        /* The kernel looks for the clock before it asks who may set it (posix-timers.c). So this comes
+         * from a filter, such as the default seccomp profile of a container. */
+        note_skip("clock_settime: refused by a system-call filter (EPERM for a clock that does not exist)");
+        return;
+    }
+    errno = 0;
     expect(clock_settime(12345, &now) == -1 && errno == EINVAL, "clock_settime of an unknown clock");
     errno = 0;
     expect(clock_settime(CLOCK_REALTIME, &now) == -1 && errno == EINVAL,
