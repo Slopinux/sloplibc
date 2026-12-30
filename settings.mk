@@ -4,7 +4,7 @@
 # The version of the next release, only here. A release is the source of the library: a program
 # pins the archive by its SHA-256. libsloplibc-ubsan.a is only for test programs, and an rlib
 # works only with the rustc that made it.
-RELEASE_VERSION := 0.1.0
+RELEASE_VERSION := 0.1.1
 RELEASE_LIBRARY := start.o libsloplibc.a libsloplibc-ubsan.a libsloplibc.rlib
 RELEASE_SOURCES := LICENSE sloplibc/vars.mk sloplibc/library.mk sloplibc/objects.mk \
                    $(shell find sloplibc/arch sloplibc/include sloplibc/src sloplibc/rust \
