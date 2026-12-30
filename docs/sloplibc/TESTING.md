@@ -259,6 +259,8 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
     not match, so the result is 0 and not EOF; (3) the same after a conversion with `*`, which C17 7.21.6.2p16
     counts as completed. With a trial build that does (1) and (3) as glibc does, 621 of 1 million rounds
     differed, all by (2).
+  - `strings` and `times` (`asctime`, `ctime`): none. No year with five digits is tried, where glibc writes more
+    than the 26 bytes that POSIX gives the array.
   - `streams` (random reads, writes, seeks and buffers on a file): none. The program only pushes back the byte
     that it just read: after another one glibc 2.44 can end with "double free or corruption".
 - `tests/sloplibc/strtod-cases.h` comes from `tests/sloplibc/gen/gen-strtod-cases.py`, which calculates with

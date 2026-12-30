@@ -123,6 +123,7 @@
 #define SLOP_SYS_futex      202L
 #define SLOP_SYS_getdents64 217L
 #define SLOP_SYS_set_tid_address 218L
+#define SLOP_SYS_clock_settime 227L
 #define SLOP_SYS_clock_gettime 228L
 #define SLOP_SYS_exit_group 231L
 #define SLOP_SYS_tgkill     234L

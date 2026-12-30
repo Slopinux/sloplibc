@@ -45,6 +45,9 @@ struct tm {
 time_t time(time_t *t);
 clock_t clock(void);
 int clock_gettime(clockid_t clock_id, struct timespec *tp);
+/* Needs CAP_SYS_TIME (EPERM). EINVAL: a clock that cannot be set, or tv_nsec outside 0 to
+ * 999999999. */
+int clock_settime(clockid_t clock_id, const struct timespec *tp);
 int nanosleep(const struct timespec *req, struct timespec *rem);
 double difftime(time_t time1, time_t time0);
 
@@ -65,6 +68,14 @@ void tzset(void);
 struct tm *localtime(const time_t *timer);
 struct tm *localtime_r(const time_t *timer, struct tm *result);
 time_t mktime(struct tm *tm);
+
+/* "Sun Sep 16 01:03:52 1973\n". The _r variants write to text, which has 26 bytes; the others
+ * to one array per thread. A year that needs more than four characters fails with
+ * EOVERFLOW. strftime can do more. */
+char *asctime(const struct tm *tm);
+char *asctime_r(const struct tm *tm, char *text);
+char *ctime(const time_t *timer);
+char *ctime_r(const time_t *timer, char *text);
 
 size_t strftime(char *s, size_t maxsize, const char *format, const struct tm *tm);
 

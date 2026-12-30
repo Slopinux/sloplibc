@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
+#include <time.h>
 
 static unsigned long state;
 
@@ -202,6 +204,39 @@ static void compare_scanf(void)
     printf("\n");
 }
 
+static void compare_strings(void)
+{
+    char a[64] = "", b[64] = "", c[160] = "";
+    const char *digits = below(2) ? "abAB_[" : "a\xc1\xe1z";
+    size_t count = below(12);
+
+    append_digits(a, below(12), digits);
+    append_digits(b, below(5), digits);
+    append(c, b);
+    (void)strncat(c, a, count);
+    const char *found = strpbrk(a, b);
+    int order = strcasecmp(a, b);
+    int counted = strncasecmp(a, b, count);
+    printf("[%s] [%s] %zu: %zu %zu %ld %zu [%s] %d %d\n", a, b, count, strspn(a, b), strcspn(a, b),
+           found != NULL ? (long)(found - a) : -1L, strnlen(a, count), c, (order > 0) - (order < 0),
+           (counted > 0) - (counted < 0));
+}
+
+static void compare_times(void)
+{
+    char text[64] = "";
+    struct tm tm = {.tm_sec = (int)below(62), .tm_min = (int)below(60), .tm_hour = (int)below(24),
+                    .tm_mday = (int)below(32), .tm_mon = (int)below(14) - 1,
+                    .tm_year = (int)below(12000) - 3000, .tm_wday = (int)below(9) - 1};
+    time_t when = (time_t)(next() >> 27) - (1L << 36);
+
+    /* A year that does not fit in the array: glibc writes more than the 26 bytes. */
+    if (tm.tm_year > 9999 - 1900 || tm.tm_year < -999 - 1900)
+        tm.tm_year = 0;
+    printf("%s", asctime_r(&tm, text) != NULL ? text : "NULL\n");
+    printf("%s", when < 253402300800 && ctime_r(&when, text) != NULL ? text : "NULL\n");
+}
+
 /* A stream on a file with random operations, against the other library's. */
 #define STREAM_FILE "compare-host.tmp"
 
@@ -326,6 +361,8 @@ int main(int argc, char **argv)
     } topics[] = {
         {"numbers", compare_numbers, 1},
         {"scanf", compare_scanf, 1},
+        {"strings", compare_strings, 1},
+        {"times", compare_times, 1},
         {"streams", compare_streams, 20},
     };
 

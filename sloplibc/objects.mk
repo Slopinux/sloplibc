@@ -4,6 +4,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/arch/x86_64/thread-start.o \
                         $(OBJ)/sloplibc/arch/x86_64/sigreturn.o \
                         $(OBJ)/sloplibc/src/abort.o \
+                        $(OBJ)/sloplibc/src/asctime.o \
                         $(OBJ)/sloplibc/src/bsearch.o \
                         $(OBJ)/sloplibc/src/at.o \
                         $(OBJ)/sloplibc/src/calendar.o \
@@ -62,6 +63,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/resource.o \
                         $(OBJ)/sloplibc/src/scanf.o \
                         $(OBJ)/sloplibc/src/setvbuf.o \
+                        $(OBJ)/sloplibc/src/settime.o \
                         $(OBJ)/sloplibc/src/signal.o \
                         $(OBJ)/sloplibc/src/slopio.o \
                         $(OBJ)/sloplibc/src/socket.o \
@@ -76,6 +78,8 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/sysinfo.o \
                         $(OBJ)/sloplibc/src/termios.o \
                         $(OBJ)/sloplibc/src/string.o \
+                        $(OBJ)/sloplibc/src/string-sets.o \
+                        $(OBJ)/sloplibc/src/strings.o \
                         $(OBJ)/sloplibc/src/strtod.o \
                         $(OBJ)/sloplibc/src/strtol.o \
                         $(OBJ)/sloplibc/src/sync.o \
@@ -83,6 +87,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/thread.o \
                         $(OBJ)/sloplibc/src/thread-keys.o \
                         $(OBJ)/sloplibc/src/time.o \
+                        $(OBJ)/sloplibc/src/timeval.o \
                         $(OBJ)/sloplibc/src/tz.o \
                         $(OBJ)/sloplibc/src/unistd.o \
                         $(OBJ)/sloplibc/src/userdb.o \

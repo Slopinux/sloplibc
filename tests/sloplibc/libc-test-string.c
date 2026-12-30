@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #include "libc-test.h"
 
@@ -366,6 +367,61 @@ static void test_bcmp(void)
     expect(bcmp(a, b, 0) == 0, "bcmp with count 0 is 0");
 }
 
+static void test_strncat(void)
+{
+    char text[10] = "ab\0######";
+
+    expect(strncat(text, "cdef", 2) == text && memcmp(text, "abcd\0####", 10) == 0,
+           "strncat appends count bytes and a NUL");
+    expect(strncat(text, "x", 9) == text && memcmp(text, "abcdx\0###", 10) == 0,
+           "strncat stops at the end of the source");
+    expect(strncat(text, "y", 0) == text && memcmp(text, "abcdx\0###", 10) == 0,
+           "strncat of nothing");
+}
+
+static void test_sets(void)
+{
+    static const char text[] = "aab\xff" "c";
+
+    expect(strspn(text, "ba") == 3 && strspn(text, "") == 0 && strspn("", "a") == 0 &&
+           strspn(text, "\xff" "abc") == 5, "strspn");
+    expect(strcspn(text, "\xff" "x") == 3 && strcspn(text, "") == 5 && strcspn(text, "xyz") == 5 &&
+           strcspn(text, "a") == 0, "strcspn");
+    expect(strpbrk(text, "cb") == text + 2 && strpbrk(text, "xyz") == NULL &&
+           strpbrk(text, "") == NULL && strpbrk("", "a") == NULL, "strpbrk");
+}
+
+static void test_counted(void)
+{
+    static const char unended[3] = {'a', 'b', 'c'};
+    char *copy = strndup(unended, sizeof unended);
+
+    expect(strnlen("abc", 9) == 3 && strnlen("abc", 2) == 2 && strnlen("", 5) == 0 &&
+           strnlen(unended, sizeof unended) == 3, "strnlen");
+    expect(copy != NULL && strcmp(copy, "abc") == 0, "strndup of an array without a NUL");
+    free(copy);
+    copy = strndup("ab", 9);
+    expect(copy != NULL && strcmp(copy, "ab") == 0, "strndup of a shorter string");
+    free(copy);
+}
+
+static void test_strings_h(void)
+{
+    char text[4] = "abc";
+
+    expect(strcasecmp("Hello", "hELLO") == 0 && strcasecmp("a", "B") < 0 && strcasecmp("b", "A") > 0 &&
+           strcasecmp("ab", "a") > 0 && strcasecmp("", "") == 0, "strcasecmp");
+    /* '_' is between the upper and the lower case letters: they compare as lower case. */
+    expect(strcasecmp("A", "_") > 0 && strcasecmp("[", "{") < 0 && strcasecmp("\xc0", "\xe0") < 0 &&
+           strcasecmp("\x80", "a") > 0, "strcasecmp of bytes that are no letters");
+    expect(strncasecmp("ABx", "aby", 2) == 0 && strncasecmp("ABx", "aby", 3) < 0 &&
+           strncasecmp("a", "b", 0) == 0 && strncasecmp("a\0x", "A\0y", 3) == 0, "strncasecmp");
+    expect(ffs(0) == 0 && ffs(1) == 1 && ffs(24) == 4 && ffs((int)0x80000000U) == 32 && ffs(-1) == 1,
+           "ffs");
+    bzero(text, 2);
+    expect(memcmp(text, "\0\0c", 4) == 0, "bzero");
+}
+
 void test_strings(void)
 {
     errno = ERRNO_SENTINEL;
@@ -380,6 +436,10 @@ void test_strings(void)
     test_strcmp();
     test_strncmp();
     test_strcat();
+    test_strncat();
+    test_sets();
+    test_counted();
+    test_strings_h();
     test_strchr();
     test_strrchr();
     test_strstr();
