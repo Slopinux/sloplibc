@@ -357,7 +357,7 @@ resolv-host-test: $(RESOLV_TEST_AUDIT)
 # make compare-host COMPARE_COUNT=1000000 COMPARE_SEED=7
 COMPARE_COUNT  ?= 100000
 COMPARE_SEED   ?= 1
-COMPARE_TOPICS ?= numbers scanf strings times streams
+COMPARE_TOPICS ?= numbers scanf strings times options floats streams
 COMPARE_HOST   := $(BIN)/compare-host
 $(COMPARE_HOST): $(OBJ)/tests/sloplibc/compare-host.o $(SLOPLIBC_START) $(SLOPLIBC_LIB)
 	@mkdir -p $(dir $@)
@@ -367,6 +367,6 @@ $(COMPARE_HOST): $(OBJ)/tests/sloplibc/compare-host.o $(SLOPLIBC_START) $(SLOPLI
 compare-host: $(COMPARE_HOST)
 	@$(CC) -std=c17 -D_DEFAULT_SOURCE -O2 -Wall -Wextra -Wno-stringop-truncation \
 	    -o $(COMPARE_HOST)-libc \
-	    tests/sloplibc/compare-host.c
+	    tests/sloplibc/compare-host.c -lm
 	@scripts/tests/compare-host.sh $(COMPARE_HOST) $(COMPARE_HOST)-libc $(BUILD)/test/compare \
 	    $(COMPARE_COUNT) $(COMPARE_SEED) $(COMPARE_TOPICS)

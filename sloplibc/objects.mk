@@ -7,6 +7,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/abort.o \
                         $(OBJ)/sloplibc/src/alarm.o \
                         $(OBJ)/sloplibc/src/asctime.o \
+                        $(OBJ)/sloplibc/src/assert.o \
                         $(OBJ)/sloplibc/src/bsearch.o \
                         $(OBJ)/sloplibc/src/at.o \
                         $(OBJ)/sloplibc/src/calendar.o \
@@ -24,6 +25,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/fopen.o \
                         $(OBJ)/sloplibc/src/fs.o \
                         $(OBJ)/sloplibc/src/getline.o \
+                        $(OBJ)/sloplibc/src/getopt.o \
                         $(OBJ)/sloplibc/src/handler.o \
                         $(OBJ)/sloplibc/src/identity.o \
                         $(OBJ)/sloplibc/src/inet.o \
@@ -32,10 +34,12 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/ioctl.o \
                         $(OBJ)/sloplibc/src/klog.o \
                         $(OBJ)/sloplibc/src/lines.o \
+                        $(OBJ)/sloplibc/src/locale.o \
                         $(OBJ)/sloplibc/src/math.o \
                         $(OBJ)/sloplibc/src/math-atrig.o \
                         $(OBJ)/sloplibc/src/math-consts.o \
                         $(OBJ)/sloplibc/src/math-exp.o \
+                        $(OBJ)/sloplibc/src/math-float.o \
                         $(OBJ)/sloplibc/src/math-hyp.o \
                         $(OBJ)/sloplibc/src/math-log.o \
                         $(OBJ)/sloplibc/src/math-pow.o \
@@ -59,6 +63,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/paths.o \
                         $(OBJ)/sloplibc/src/netdb.o \
                         $(OBJ)/sloplibc/src/pthread.o \
+                        $(OBJ)/sloplibc/src/pthread-mutex.o \
                         $(OBJ)/sloplibc/src/pthread-attr.o \
                         $(OBJ)/sloplibc/src/perror.o \
                         $(OBJ)/sloplibc/src/random.o \
@@ -95,6 +100,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/timeval.o \
                         $(OBJ)/sloplibc/src/tz.o \
                         $(OBJ)/sloplibc/src/usleep.o \
+                        $(OBJ)/sloplibc/src/wchar.o \
                         $(OBJ)/sloplibc/src/unistd.o \
                         $(OBJ)/sloplibc/src/userdb.o \
                         $(OBJ)/sloplibc/src/userdb-storage.o

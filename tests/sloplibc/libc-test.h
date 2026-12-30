@@ -35,6 +35,7 @@ void test_mtrans(void);
 void test_numbers(void);
 void test_input(void);
 void test_sorting(void);
+void test_rest(void);
 void test_time(void);
 void test_printf(void);
 void test_float(void);

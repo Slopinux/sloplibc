@@ -10,7 +10,7 @@
  *
  * Stage 2 #8 (D-018) adds the exact helpers below and the transcendental functions in
  * double, float and long double, each with an error below 1 ulp. Only the functions
- * declared here exist; the D-016 basics have no float/long double variants.
+ * declared here exist; the D-016 basics have float but no long double variants.
  */
 
 #define MATH_ERRNO 1
@@ -22,6 +22,21 @@
 #define NAN (__builtin_nanf(""))
 #define INFINITY (__builtin_inff())
 #define HUGE_VAL (__builtin_huge_val())
+
+/* POSIX constants, with more digits than a double has. */
+#define M_E        2.71828182845904523536
+#define M_LOG2E    1.44269504088896340736
+#define M_LOG10E   0.43429448190325182765
+#define M_LN2      0.69314718055994530942
+#define M_LN10     2.30258509299404568402
+#define M_PI       3.14159265358979323846
+#define M_PI_2     1.57079632679489661923
+#define M_PI_4     0.78539816339744830962
+#define M_1_PI     0.31830988618379067154
+#define M_2_PI     0.63661977236758134308
+#define M_2_SQRTPI 1.12837916709551257390
+#define M_SQRT2    1.41421356237309504880
+#define M_SQRT1_2  0.70710678118654752440
 
 #define FP_NAN 0
 #define FP_INFINITE 1
@@ -47,6 +62,16 @@ double fmod(double x, double y);
 double sqrt(double x);
 double fmin(double x, double y);
 double fmax(double x, double y);
+float fabsf(float x);
+float copysignf(float x, float y);
+float floorf(float x);
+float ceilf(float x);
+float truncf(float x);
+float roundf(float x);
+float fmodf(float x, float y);
+float sqrtf(float x);
+float fminf(float x, float y);
+float fmaxf(float x, float y);
 
 /* Exact helpers in all three types (D-018). FLT_RADIX is 2, so ldexp == scalbn. */
 double frexp(double x, int *exp);

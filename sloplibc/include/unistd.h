@@ -89,6 +89,11 @@ int ftruncate(int fd, off_t length);
 #define LOCK_UN 8
 int flock(int fd, int operation);
 
+/* Options of the command line; getopt.h describes them. */
+extern char *optarg;
+extern int optind, opterr, optopt;
+int getopt(int argc, char *const argv[], const char *options);
+
 /* access(2) modes: test for existence, or for read/write/execute permission. */
 #define F_OK 0
 #define X_OK 1

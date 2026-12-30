@@ -847,6 +847,7 @@ int main(int argc, char **argv, char **envp)
     test_numbers();
     test_input();
     test_sorting();
+    test_rest();
     test_time();
     test_printf();
     test_float();

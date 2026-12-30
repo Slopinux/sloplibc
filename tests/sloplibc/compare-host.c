@@ -7,6 +7,8 @@
  */
 
 #include <errno.h>
+#include <getopt.h>
+#include <math.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -237,6 +239,64 @@ static void compare_times(void)
     printf("%s", when < 253402300800 && ctime_r(&when, text) != NULL ? text : "NULL\n");
 }
 
+static void compare_options(void)
+{
+    static const char *const words[] = {"-a", "-b", "-c", "-ab", "-bx", "-cx", "-abc", "-z", "-az", "-", "--",
+                                        "one", "two", "--all", "--al", "--file", "--file=x", "--fi",
+                                        "--color", "--color=y", "--all=1", "--none", "--flag", "--="};
+    static const char *const options[] = {"ab:c::", ":ab:c::", "+ab:c::", "-ab:c::", "+:ab:", "a"};
+    static int flag;
+    static const struct option longs[] = {
+        {"all", no_argument, NULL, 'a'},         {"file", required_argument, NULL, 'f'},
+        {"color", optional_argument, NULL, 'c'}, {"flag", no_argument, &flag, 7},
+        {"filter", no_argument, NULL, 'F'},      {NULL, 0, NULL, 0}};
+    char *argv[12] = {(char *)"prog"};
+    int argc = 1 + (int)below(9);
+    int use_longs = below(3) != 0;
+    /* glibc's getopt moves operands unless there is a '+'. */
+    const char *known = use_longs ? PICK(options) : below(2) ? "+ab:c::" : "+:ab:";
+    int c;
+
+    for (int i = 1; i < argc; i++)
+        argv[i] = (char *)PICK(words);
+    printf("%s", known);
+    for (int i = 1; i < argc; i++)
+        printf(" %s", argv[i]);
+    opterr = 0;
+    optind = 0;
+    flag = 0;
+    while ((c = use_longs ? getopt_long(argc, argv, known, longs, NULL) : getopt(argc, argv, known)) != -1)
+        printf(" [%d %s %d]", c, optarg != NULL ? optarg : "-", c == '?' || c == ':' ? optopt : 0);
+    printf(" %d %d", flag, optind);
+    for (int i = 1; i < argc; i++)
+        printf(" %s", argv[i]);
+    printf("\n");
+}
+
+static float random_float(void)
+{
+    unsigned int bits = (unsigned int)(next() >> 32);
+    float value;
+
+    if (below(3) == 0)
+        return (float)((int)below(4001) - 2000) / 8;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
+
+static void compare_floats(void)
+{
+    float x = random_float(), y = random_float();
+
+    printf("%016lx %016lx:", double_bits((double)x), double_bits((double)y));
+    /* Which sign a new NaN has is not said anywhere. */
+    const float results[] = {fabsf(x), copysignf(x, y), floorf(x), ceilf(x), truncf(x), roundf(x),
+                             fmodf(x, y), sqrtf(x), fminf(x, y), fmaxf(x, y)};
+    for (size_t i = 0; i < sizeof results / sizeof results[0]; i++)
+        printf(" %016lx", results[i] == results[i] ? double_bits((double)results[i]) : 0x7ff8UL);
+    printf("\n");
+}
+
 /* A stream on a file with random operations, against the other library's. */
 #define STREAM_FILE "compare-host.tmp"
 
@@ -363,6 +423,8 @@ int main(int argc, char **argv)
         {"scanf", compare_scanf, 1},
         {"strings", compare_strings, 1},
         {"times", compare_times, 1},
+        {"options", compare_options, 1},
+        {"floats", compare_floats, 1},
         {"streams", compare_streams, 20},
     };
 

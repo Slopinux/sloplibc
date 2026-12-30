@@ -35,6 +35,35 @@ int pthread_join(pthread_t thread, void **result);
 int pthread_detach(pthread_t thread);
 void pthread_exit(void *result) __attribute__((__noreturn__));
 
+/* One thread at a time. There are no condition variables, so waiting for another thread needs
+ * pthread_join, a pipe or the like. A normal mutex that its owner locks again waits for ever;
+ * a recursive one counts, and an error-checking one gives EDEADLK. Unlocking a mutex of another
+ * thread gives EPERM. Not shared between processes. */
+typedef struct {
+    int slop_state;
+    int slop_type;
+    unsigned int slop_count;
+    pthread_t slop_owner;
+} pthread_mutex_t;
+typedef struct {
+    int slop_type;
+} pthread_mutexattr_t;
+#define PTHREAD_MUTEX_INITIALIZER {0, 0, 0, 0}
+#define PTHREAD_MUTEX_NORMAL     0
+#define PTHREAD_MUTEX_RECURSIVE  1
+#define PTHREAD_MUTEX_ERRORCHECK 2
+#define PTHREAD_MUTEX_DEFAULT    PTHREAD_MUTEX_NORMAL
+
+int pthread_mutexattr_init(pthread_mutexattr_t *attr);
+int pthread_mutexattr_destroy(pthread_mutexattr_t *attr);
+int pthread_mutexattr_settype(pthread_mutexattr_t *attr, int type);
+int pthread_mutexattr_gettype(const pthread_mutexattr_t *attr, int *type);
+int pthread_mutex_init(pthread_mutex_t *mutex, const pthread_mutexattr_t *attr);
+int pthread_mutex_destroy(pthread_mutex_t *mutex);
+int pthread_mutex_lock(pthread_mutex_t *mutex);
+int pthread_mutex_trylock(pthread_mutex_t *mutex); /* EBUSY */
+int pthread_mutex_unlock(pthread_mutex_t *mutex);
+
 /* Keys are process-wide; each thread starts with NULL for every key. */
 typedef unsigned int pthread_key_t;
 #define PTHREAD_KEYS_MAX 128

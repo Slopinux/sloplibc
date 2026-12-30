@@ -1426,3 +1426,18 @@ D-162 adds stream synchronization and child handling at process copy.
   - No shadow stack is unwound. The kernel gives one only to a process that asks, and the startup
     code does not. If it ever does, `longjmp` must change first.
 - **`signal`** keeps the handler installed and restarts system calls (`SA_RESTART`), as on other Linux systems.
+
+## sloplibc-007 — `getopt`, mutexes for programs, `assert`, wide characters and locales
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **`getopt`** follows POSIX and stops at the first operand. `getopt_long` moves operands behind the options, as
+  programs that use it expect; `+`, `-` and POSIXLY_CORRECT work as getopt(3) describes. glibc moves operands in
+  `getopt` too.
+- **`pthread_mutex_t`** uses the futex lock that protects the library itself (D-157), and also keeps its
+  owner. Unlocking a mutex that this thread does not hold gives EPERM; the private lock would end the program.
+  There are no condition variables yet. They need a design of their own.
+- **`assert`** writes with one `writev` and without stdio, because the thread may hold a stdio lock.
+- **Wide characters:** only functions on arrays of `wchar_t`. D-014 stays: without a locale there is
+  nothing to convert, so `mbrtowc` and wide output are not declared.
+- **`setlocale`** accepts "C", "POSIX" and "", and refuses other names instead of pretending.
+- **`fabsf` and its relatives** calculate as `double`. The exact result for floats is always a float.
