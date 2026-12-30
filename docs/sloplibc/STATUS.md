@@ -165,6 +165,9 @@ Target list in `../ROADMAP.md` Stage 2.
 | `mktime` | implemented (D-016) | `libc-test-time.c`: 1,456 generated cases (every tm_isdst hint, around transitions, normalisation) and hand-tested repeated/skipped hours |
 | `strftime` | implemented (C locale) | `libc-test-time.c`: 261 generated cases over all conversions and modifiers, ISO weeks around new year, short buffers, out-of-range fields |
 | `limits.h` `float.h` `stdbool.h` `stdalign.h` `stdnoreturn.h` `iso646.h`; `wchar_t` and `max_align_t` in `stddef.h` | implemented (sloplibc-002); C17 asks for the six headers also of a freestanding compiler | `header-test`: every value against GCC's, with GCC, Clang and `slopcc` |
+| `strtol` `strtoul` `strtoll` `strtoull` `strtoimax` `strtoumax` `atoi` `atol` `atoll`; `imaxabs` `imaxdiv` | implemented (sloplibc-003) | `libc-test-number.c`: the limits of each type, every kind of prefix and base, where the number ends, ERANGE and EINVAL; `compare-host` |
+| `strtod` `strtof` `atof` | implemented: rounded correctly for any number of digits, hexadecimal, `inf` and `nan` (sloplibc-003) | `libc-test-number.c`: 1,626 generated numbers with the exact result as `double` and `float` and the expected `errno` (halves between two numbers with up to 767 digits, the smallest and the largest numbers), 45 texts for where the number ends, a million digits; `compare-host`: 1.5 million texts give the bits, the end and the `errno` of glibc 2.44; mutation-checked |
+| `inttypes.h`; the least and fast types of `stdint.h` | implemented | `libc-test-number.c`, `header-test` |
 
 ## What does not exist
 
@@ -172,4 +175,6 @@ A program that needs one of these does not compile or link. Nothing here is decl
 
 | Header | Missing |
 |---|---|
-| no such header | `assert.h`, `complex.h`, `fenv.h`, `getopt.h`, `inttypes.h`, `locale.h`, `setjmp.h`, `stdatomic.h`, `strings.h`, `sys/time.h`, `tgmath.h`, `threads.h`, `uchar.h`, `wchar.h`, `wctype.h` |
+| no such header | `assert.h`, `complex.h`, `fenv.h`, `getopt.h`, `locale.h`, `setjmp.h`, `stdatomic.h`, `strings.h`, `sys/time.h`, `tgmath.h`, `threads.h`, `uchar.h`, `wchar.h`, `wctype.h` |
+| `inttypes.h` | `wcstoimax`, `wcstoumax` |
+| `stdlib.h` | `strtold`, `aligned_alloc`, `quick_exit`, `at_quick_exit`, `_Exit`, the multibyte functions (`mblen`, `mbtowc`, `mbstowcs`, ...), `mkstemp`, `putenv`, `random` |

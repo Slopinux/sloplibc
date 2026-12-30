@@ -30,6 +30,7 @@ void test_filesystem(void);
 void test_env(void);
 void test_math(void);
 void test_mtrans(void);
+void test_numbers(void);
 void test_time(void);
 void test_printf(void);
 void test_float(void);

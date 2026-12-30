@@ -19,6 +19,7 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/identity.o \
                         $(OBJ)/sloplibc/src/inet.o \
                         $(OBJ)/sloplibc/src/intmath.o \
+                        $(OBJ)/sloplibc/src/inttypes.o \
                         $(OBJ)/sloplibc/src/ioctl.o \
                         $(OBJ)/sloplibc/src/klog.o \
                         $(OBJ)/sloplibc/src/lines.o \
@@ -62,6 +63,8 @@ SLOPLIBC_COMMON_OBJS := $(OBJ)/sloplibc/arch/x86_64/syscall.o \
                         $(OBJ)/sloplibc/src/sysinfo.o \
                         $(OBJ)/sloplibc/src/termios.o \
                         $(OBJ)/sloplibc/src/string.o \
+                        $(OBJ)/sloplibc/src/strtod.o \
+                        $(OBJ)/sloplibc/src/strtol.o \
                         $(OBJ)/sloplibc/src/sync.o \
                         $(OBJ)/sloplibc/src/tcpconnect.o \
                         $(OBJ)/sloplibc/src/thread.o \

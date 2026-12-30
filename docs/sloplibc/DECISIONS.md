@@ -1354,3 +1354,23 @@ D-162 adds stream synchronization and child handling at process copy.
      Clang, GCC and `slopcc` refuse what it makes of `__attribute__((noreturn))`.
 - **Alternatives:** only the six headers that C17 asks of a freestanding compiler would leave a user
   without a way to read a number or a line.
+
+## sloplibc-003 — Numbers from text are exact
+
+- **Date:** 2026-12-30 · **Status:** proposed for review.
+- **Problem:** nothing could read a number. The usual loop that multiplies a `double` by 10 is wrong in the
+  last digit for many inputs, and then `printf` and `strtod` do not agree.
+- **Choice:**
+  1. `strtod` and `strtof` work with integers only, as `printf` does (D-015): the digits times a power of
+     5, computed exactly, divided bit by bit, rounded once, half to even. `strtof` rounds the
+     exact value, not the `double`.
+  2. 770 digits are kept. A half between two numbers has at most 767 significant digits, so of the rest it only
+     matters whether one is not 0. So the time grows only with the length of the text, and the stack use is
+     about 2 KiB.
+  3. ERANGE is set for a number that is too large, and for one that is inexact and, after rounding, below
+     every normal number. glibc does the same.
+  4. One reader takes the text one character at a time. `strtod` and `scanf` share it, so both accept the
+     same numbers.
+  5. `atoi` keeps the low 32 bits of a number that does not fit, where the standard says nothing.
+- **Not there:** `strtold`. It needs an integer about fifteen times as large, and `printf` has no `L`
+  either (D-015). The text in `nan(text)` is accepted and ignored.

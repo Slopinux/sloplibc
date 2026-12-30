@@ -249,6 +249,14 @@ STATUS.md for a result from before 2026-12-22 mean [STATUS-ARCHIVE.md](https://g
   -Wpedantic -Werror`) and with the pinned `slopcc`; without Clang it prints a SKIP line. It compares the
   values of `limits.h` and `float.h` and the types of `stddef.h` with GCC's own, and links every function that
   a header declares. A header that declares something that does not exist fails here.
+- `make compare-host` (by hand, not in `make check`; `tests/sloplibc/compare-host.c`, sloplibc-002) — builds
+  one program with sloplibc and with the C library of this computer. Both make the same generated calls,
+  and the script shows every line of output that differs. `COMPARE_COUNT`, `COMPARE_SEED` and
+  `COMPARE_TOPICS` choose how much. The differences that are right, all found with glibc 2.44:
+  - `numbers` (`strtol`, `strtoul`, `strtod`, `strtof`): none. The bits of a NaN behind its sign are not compared, and
+    no unknown base: glibc then leaves `*end` alone, sloplibc sets it to the start of the text.
+- `tests/sloplibc/strtod-cases.h` comes from `tests/sloplibc/gen/gen-strtod-cases.py`, which calculates with
+  exact fractions and needs no C library. Run it again by hand after a change of the generator.
 
 ## Before a release
 

@@ -42,6 +42,26 @@ void exit(int status) __attribute__((__noreturn__));
 void abort(void) __attribute__((__noreturn__));
 int atexit(void (*func)(void));
 
+/*
+ * Numbers from text (C17 7.22.1). White space before the number is skipped. *end, unless
+ * end is NULL, points behind the number, or at text if there is none (the result is then
+ * 0). A number that does not fit gives the nearest value of the type, or an infinity, and
+ * errno ERANGE. A floating-point number is rounded correctly, and one that is smaller
+ * than every normal number and not exact also sets ERANGE. errno is not cleared: set it to
+ * 0 before the call. atoi, atol, atoll and atof cannot report an error. strtold does
+ * not exist.
+ */
+int atoi(const char *text);
+long atol(const char *text);
+long long atoll(const char *text);
+double atof(const char *text);
+long strtol(const char *text, char **end, int base);
+unsigned long strtoul(const char *text, char **end, int base);
+long long strtoll(const char *text, char **end, int base);
+unsigned long long strtoull(const char *text, char **end, int base);
+double strtod(const char *text, char **end);
+float strtof(const char *text, char **end);
+
 /* Integer arithmetic (C17 7.22.6). */
 typedef struct {
     int quot;
