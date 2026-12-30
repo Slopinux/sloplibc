@@ -146,6 +146,42 @@ static void print_errors(void)
     (void)parse("ab:", 1, WORDS("-x", "--fi", "--nope=3", "--all=1", "-b"));
 }
 
+/* Arrays that getopt must not write to, and a change to another one in the middle of a word. */
+static void test_getopt_vectors(void)
+{
+    static char prog[] = "prog", a[] = "-a", ab[] = "-ab", c[] = "-c", data[] = "data";
+    static char *const separate[] = {prog, a, data, NULL};
+    static char *const first[] = {prog, ab, NULL};
+    static char *const second[] = {prog, c, data, NULL};
+    static char *const third[] = {prog, ab, data, NULL}; /* the same word at the same place */
+    static char *const fourth[] = {prog, data, NULL};
+
+    optind = 0;
+    expect(getopt(3, separate, "a:") == 'a' && optarg == data && optind == 3 &&
+           getopt(3, separate, "a:") == -1, "getopt with a separate argument in a read-only array");
+    optind = 0;
+    expect(getopt(2, first, "ab") == 'a' && optind == 1 && getopt(2, first, "ab") == 'b' && optind == 2 &&
+           getopt(2, first, "ab") == -1, "getopt goes on in a word");
+    optind = 1;
+    expect(getopt(2, first, "ab") == 'a', "getopt starts again with optind 1");
+    optind = 1;
+    expect(getopt(3, second, "bc") == 'c' && optind == 2 && getopt(3, second, "bc") == -1 && optind == 2,
+           "getopt with another argv in the middle of a word");
+    optind = 1;
+    expect(getopt(2, first, "ab") == 'a', "getopt with the first argv again");
+    optind = 1;
+    expect(getopt(3, third, "ab:") == 'a' && getopt(3, third, "ab:") == 'b' && optarg == data && optind == 3,
+           "getopt with the same word in another argv");
+    optind = 1;
+    expect(getopt(2, first, "ab") == 'a', "getopt with the first argv once more");
+    optind = 1;
+    expect(getopt(2, fourth, "ab") == -1 && optind == 1, "getopt with an argv without options");
+    optind = 1;
+    expect(getopt(2, first, "ab") == 'a', "getopt before a shorter argv");
+    optind = 1;
+    expect(getopt(1, first, "ab") == -1 && optind == 1, "getopt does not look behind argc");
+}
+
 static void test_getopt(void)
 {
     opterr = 0;
@@ -269,6 +305,7 @@ void test_rest(void)
     test_locale();
     test_wide();
     test_getopt();
+    test_getopt_vectors();
     test_float_maths();
     test_mutexes();
 }

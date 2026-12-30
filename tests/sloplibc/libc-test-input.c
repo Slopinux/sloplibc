@@ -366,6 +366,7 @@ static void test_scanf_ends(void)
         {"1 ,2", "%d,%d", 1},  {"1 , 2", "%d ,%d", 2}, {"0x", "%x%x", 0},    {"0xg", "%x%x", 0},
         {"0x1", "%2x%d", 0},   {"08", "%i%i", 2},     {"", "", 0},           {"", " ", 0},
         {"", "a", EOF},        {"b", "a", 0},         {"1", "%*d%d", 0},     {"", "%*d%d", EOF},
+        {"", "%n%d", 0},       {"x", "x%n", 0},       {"", "%d%n", EOF},
     };
     static const struct {
         const char *text;
@@ -403,6 +404,20 @@ static void test_scanf_ends(void)
            sscanf("256", "%hhu", &byte) == 0 && byte == 9 &&
            sscanf("99999999999999999999 7", "%*d %d", &a) == 1 && a == 7,
            "scanf does not store a number that does not fit");
+
+    /* So it is with %n. */
+    char sevens[129];
+    signed char tiny = 42;
+    memset(sevens, '7', 128);
+    sevens[128] = '\0';
+    a = 5;
+    b = -1;
+    errno = 0;
+    expect(sscanf(sevens, "%1d%*127c%hhn%n", &a, &tiny, &b) == 1 && a == 7 && tiny == 42 && b == -1 &&
+           errno == ERANGE, "scanf does not store 128 with %hhn");
+    errno = 0;
+    expect(sscanf(sevens + 1, "%1d%*126c%hhn%n", &a, &tiny, &b) == 1 && tiny == 127 && b == 127 &&
+           errno == 0, "scanf stores 127 with %hhn");
 }
 
 /* Nothing is read and nothing is stored with a format that is not supported. */
@@ -428,6 +443,28 @@ static void test_scanf_refused(void)
     }
     expect(fscanf(f, "%d", &a) == 1 && a == 12, "a refused format reads nothing");
     expect(fclose(f) == 0, "close after the refused formats");
+}
+
+/* A directory as a stream: the text is there, and then every read fails. */
+static void scan_before_error(const char *text, const char *format, int result, int first)
+{
+    FILE *f = fopen(".", "r");
+    int a = 42;
+    int b = 43;
+    char what[64];
+
+    if (f == NULL)
+        return;
+    for (size_t i = strlen(text); i > 0; i--)
+        expect(ungetc(text[i - 1], f) == text[i - 1], "a byte before the read error");
+    errno = 0;
+    (void)snprintf(what, sizeof what, "fscanf \"%s\" of \"%s\" and a read error", format, text);
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-nonliteral"
+    expect(fscanf(f, format, &a, &b) == result && a == first && b == 43 && ferror(f) && errno == EISDIR,
+           what);
+#pragma GCC diagnostic pop
+    expect(fclose(f) == 0, "close the directory after fscanf");
 }
 
 static void test_scanf_stream(void)
@@ -458,14 +495,21 @@ static void test_scanf_stream(void)
     expect(count == 5000 && sum == 5000 && feof(f), "fscanf of 5000 numbers");
     expect(fclose(f) == 0, "close after the numbers");
 
+    scan_before_error("5", "%1d%d", 1, 5);
+    scan_before_error("5", "%d%d", 1, 5);
+    scan_before_error("5", "%*1d%d", 0, 42);
+    scan_before_error("", "%d%d", EOF, 42);
+    scan_before_error("  ", "%d%d", EOF, 42);
+    scan_before_error("-", "%d%d", EOF, 42);
+    scan_before_error("5-", "%1d%d", 1, 5);
+
+    /* A byte that does not match is no read error, also if there was one before. */
     f = fopen(".", "r");
     if (f == NULL)
         return;
-    expect(ungetc('5', f) == '5', "a byte before the read error");
-    errno = 0;
-    expect(fscanf(f, "%d%d", &number, &count) == EOF && number == 5 && ferror(f) && errno == EISDIR,
-           "fscanf returns EOF after a read error");
-    expect(fclose(f) == 0, "close the directory after fscanf");
+    expect(fscanf(f, "%d", &number) == EOF && ferror(f) && ungetc('x', f) == 'x' &&
+           fscanf(f, "%d", &number) == 0 && fgetc(f) == 'x', "fscanf after an older read error");
+    expect(fclose(f) == 0, "close the directory");
 }
 
 void test_input(void)

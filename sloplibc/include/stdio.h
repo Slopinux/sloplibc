@@ -129,7 +129,7 @@ int vsnprintf(char *buf, size_t size, const char *format, va_list ap)
  * ll j z t, conversions d i o u x X p n c s [ and %, and a e f g (also upper case) for
  * float and, with l, double. Everything else, such as L, wide characters, m and N$, fails
  * with EINVAL before anything is read; the result is then EOF. A number that does not fit its
- * type is not stored: the call ends as if the text did not match, with errno ERANGE.
+ * type is not stored, also with %n: the call ends as if the text did not match, with errno ERANGE.
  * Always give %s and %[ a width: without one the input decides how much is written.
  */
 int scanf(const char *format, ...) __attribute__((format(scanf, 1, 2)));

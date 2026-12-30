@@ -1393,7 +1393,11 @@ D-162 adds stream synchronization and child handling at process copy.
     of 0 and a backwards range such as `[z-a]` do too.
   - **A number that does not fit is not stored.** The call ends as if the text did not match, with errno
     ERANGE. C17 leaves this case undefined. Other libraries store the low bits, so `4294967297` for
-    `%d` is a silent 1 there. A number that is too large for `float` or `double` is refused too.
+    `%d` is a silent 1 there. A number that is too large for `float` or `double` is refused too, and so is a
+    count for `%n`, such as 128 for `%hhn`.
+  - **EOF** means that the input ended, or a read failed, before the first conversion was complete. Later the
+    result is the number of stored items, and `ferror` and errno tell of a read error (POSIX). A conversion
+    with `*` and `%n` count as complete, but not as stored.
   - `%s` and `%[` without a width stay possible, because C has them. The header warns.
 - **Alternatives:** the low bits as in glibc would let a few existing programs continue with a wrong number.
 
@@ -1432,7 +1436,8 @@ D-162 adds stream synchronization and child handling at process copy.
 - **Date:** 2026-12-30 · **Status:** proposed for review.
 - **`getopt`** follows POSIX and stops at the first operand. `getopt_long` moves operands behind the options, as
   programs that use it expect; `+`, `-` and POSIXLY_CORRECT work as getopt(3) describes. glibc moves operands in
-  `getopt` too.
+  `getopt` too. An array that needs no sorting is not written to, so it can be read-only. `optind = 1` starts with
+  another argv, also in the middle of a word such as `-ab`: getopt remembers the array, the place and the word.
 - **`pthread_mutex_t`** uses the futex lock that protects the library itself (D-157), and also keeps its
   owner. Unlocking a mutex that this thread does not hold gives EPERM; the private lock would end the program.
   There are no condition variables yet. They need a design of their own.

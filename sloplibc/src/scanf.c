@@ -282,6 +282,14 @@ static int read_text(struct source *in, const struct conversion *c, char *to)
     return n != 0;
 }
 
+/* A stream that has nothing left because of a read error. This does not read. */
+static int is_broken(const struct source *in)
+{
+    return in->f != NULL && in->f->pos == in->f->len && (in->f->flags & SLOP_F_ERR);
+}
+
+/* EOF is for an end or a read error before the first conversion is complete. After that the
+ * number of stored items counts, and ferror and errno tell of the error. */
 static int scan(struct source *in, const char *format, va_list ap)
 {
     struct conversion c;
@@ -303,17 +311,20 @@ static int scan(struct source *in, const char *format, va_list ap)
         if (directive == '%') {
             (void)parse_conversion(&format, &c); /* checked above */
             if (c.conv == 'n') {
+                if (in->taken > ~0UL >> (65 - bits_of(c.length))) {
+                    errno = ERANGE;
+                    return stored;
+                }
                 store(va_arg(ap, void *), c.length, in->taken);
+                converted = 1;
                 continue;
             }
             if (c.conv != 'c' && c.conv != '[')
                 skip_spaces(in);
         }
         int next = peek(in);
-        if (next == EOF) {
-            /* Input failure. After a read error POSIX wants EOF whatever was stored. */
-            return !converted || (in->f != NULL && (in->f->flags & SLOP_F_ERR)) ? EOF : stored;
-        }
+        if (next == EOF)
+            return converted ? stored : EOF;
         if (directive != '%' || c.conv == '%') {
             if (next != directive)
                 return stored;
@@ -334,7 +345,7 @@ static int scan(struct source *in, const char *format, va_list ap)
             break;
         }
         if (!ok)
-            return stored;
+            return converted || !is_broken(in) ? stored : EOF;
         converted = 1;
         stored += !c.discard;
     }

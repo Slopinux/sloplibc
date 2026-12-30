@@ -11,8 +11,12 @@ int optind = 1;
 int opterr = 1;
 int optopt;
 
-/* The rest of a word with several letters, such as "bc" of "-abc". */
+/* The rest of a word with several letters, such as "bc" of "-abc", and where that word is: a
+ * program can set optind to 1 for another argv in the middle of a word. */
 static const char *letters;
+static char *const *word_argv;
+static const char *word;
+static int word_at;
 /* Operands that lie between the word of the option and the next word after it. */
 static int between;
 
@@ -23,16 +27,19 @@ static int complain(char *const argv[], int quiet, const char *text, const char 
     return '?';
 }
 
-/* Moves the word at from to the smaller index to. POSIX has argv const, but the array is the
- * program's and getopt_long is known to sort it. */
+/* Moves the word at from to the index to, which is not larger. POSIX has argv const, but the array
+ * is the program's and getopt_long is known to sort it. If nothing has to move, nothing is
+ * written, so getopt also takes an array that is read-only. */
 static void move_word(char *const argv[], int from, int to)
 {
     char **words = (char **)argv;
-    char *word = words[from];
+    char *moved = words[from];
 
+    if (from == to)
+        return;
     for (; from > to; from--)
         words[from] = words[from - 1];
-    words[to] = word;
+    words[to] = moved;
 }
 
 /* Takes the word after the option as its argument. */
@@ -125,7 +132,10 @@ static int next_option(int argc, char *const argv[], const char *options,
         optind = 1;
         letters = NULL;
     }
-    if (letters == NULL || *letters == '\0') {
+    if (letters != NULL && (argv != word_argv || optind != word_at || optind >= argc ||
+                            argv[optind] != word))
+        letters = NULL;
+    if (letters == NULL) {
         between = 0;
         if (optind >= argc || argv[optind] == NULL)
             return -1;
@@ -148,7 +158,10 @@ static int next_option(int argc, char *const argv[], const char *options,
         }
         if (longs != NULL && argv[optind][1] == '-')
             return long_option(argc, argv, quiet, longs, index);
-        letters = argv[optind] + 1;
+        word_argv = argv;
+        word_at = optind;
+        word = argv[optind];
+        letters = word + 1;
     }
 
     const char *letter = letters++;
