@@ -615,17 +615,21 @@ static void test_tz_selection(void)
     }
 
     /* A relative zone name may not leave TZDIR, even when the file exists: the copy
-     * one directory up (still under build/ on the host, / in QEMU) is refused. */
-    expect(write_file("../slop-tz-dotdot", tz_files[0].data, tz_files[0].len) == 0,
+     * one directory up (still under build/ on the host, / in QEMU) is refused. Other runs of
+     * this test can have the same directory there, so the name is of this process. */
+    char outside[48];
+
+    (void)snprintf(outside, sizeof outside, ":../slop-tz-dotdot-%d", (int)getpid());
+    expect(write_file(outside + 1, tz_files[0].data, tz_files[0].len) == 0,
            "write a zone file in the parent directory");
     (void)setenv("TZDIR", ".", 1);
-    (void)setenv("TZ", ":../slop-tz-dotdot", 1);
+    (void)setenv("TZ", outside, 1);
     tzset();
     expect(zone_is(t, 0, 0, "UTC"), "a relative name with .. is refused");
     (void)setenv("TZ", ":./slop-tz-warsawish", 1);
     tzset();
     expect(zone_is(t, 3600, 0, "CET"), "a relative name without .. loads");
-    expect(unlink("../slop-tz-dotdot") == 0, "remove the parent-directory zone file");
+    expect(unlink(outside + 1) == 0, "remove the parent-directory zone file");
 
     use_posix("UTC0");
     {
