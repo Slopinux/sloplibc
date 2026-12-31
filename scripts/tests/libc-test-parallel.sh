@@ -6,6 +6,9 @@ work=$(mktemp -d "$BUILD/test-libc-overlap.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 export BUILD=$work
 mkfifo "$work/ready" "$work/resume"
+# The tests of both runs share the parent of their directories. There libc-test-time.c once had a file with this
+# name, and a run could delete that of the other. With this directory a run that still wants the name fails.
+mkdir -p "$work/test/libc/slop-tz-dotdot"
 runner=scripts/tests/libc-test.sh
 
 # Exercise a relative binary even when make supplied an absolute BUILD.
